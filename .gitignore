@@ -1,0 +1,49 @@
+# .gitignore cho dự án Mini-SOC
+# Mục tiêu quan trọng nhất: KHÔNG commit bí mật (mật khẩu, khóa API, CSDL).
+
+# ===== BÍ MẬT — TUYỆT ĐỐI không đưa lên GitHub =====
+.env
+.env.*
+!.env.example
+*.env
+abuseipdb_cache.json
+*.key
+*.pem
+id_ed25519*
+id_rsa*
+known_hosts
+.streamlit/secrets.toml
+
+# ===== CSDL / dữ liệu sinh khi chạy =====
+soc.db
+soc.db-*
+soc_cic.db
+soc_cic.db-*
+*.db
+*.db-wal
+*.db-shm
+
+# ===== Môi trường & cache Python =====
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# ===== Sao lưu tự tạo trong quá trình làm việc =====
+*.bak
+*.bak_*
+*.orig
+backup_*/
+backup_json/
+
+# ===== File lớn / tạm =====
+*.log
+*.zip
+*.pcap
+# Dữ liệu CIC-IDS2017 (pcap/CSV) KHÔNG được commit — để ngoài repo (máy thật / Gateway).
+
+# ===== Linux rác =====
+.DS_Store
+*~
+.pytest_cache/
