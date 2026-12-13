@@ -1,0 +1,27 @@
+{
+  "generated_at": "2026-11-22 08:33:59",
+  "query_window_minutes": 120,
+  "total_hits_in_indexer": 37,
+  "fetched": 37,
+  "truncated": false,
+  "valid_alerts": 34,
+  "dropped_no_src_ip": 3,
+  "valid_by_source": {
+    "suricata": 27,
+    "wazuh": 7
+  },
+  "dropped_top_rules": [
+    {
+      "rule_desc": "PAM: Login session opened.",
+      "count": 1
+    },
+    {
+      "rule_desc": "PAM: Login session closed.",
+      "count": 1
+    },
+    {
+      "rule_desc": "",
+      "count": 1
+    }
+  ]
+}

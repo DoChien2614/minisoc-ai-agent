@@ -1,0 +1,945 @@
+[
+  {
+    "incident_id": "INC-20261122-082252-192_168_100_50",
+    "llm_provider": "gemini",
+    "investigated_at": "2026-11-22 08:36:37",
+    "investigation_time_sec": 8.19,
+    "total_steps": 5,
+    "incident_snapshot": {
+      "start_time": "2026-11-22 08:22:52",
+      "end_time": "2026-11-22 08:23:14",
+      "alert_count": 25,
+      "risk_score": 7.44
+    },
+    "reasoning_trace": [
+      {
+        "step": 1,
+        "phase": "ACTION_OBSERVATION",
+        "thought": "Cần thu thập thêm bằng chứng thực tế từ các công cụ: check_asset, check_abuseipdb, query_rsyslog, query_suricata.",
+        "action": {
+          "tool": "check_asset",
+          "args": {
+            "ip": "10.0.0.10"
+          }
+        },
+        "observation": {
+          "ip": "10.0.0.10",
+          "in_inventory": true,
+          "hostname": "Victim-Ubuntu",
+          "role": "Internal Web Server",
+          "criticality_level": "High",
+          "criticality_score": 10.0
+        }
+      },
+      {
+        "step": 1,
+        "phase": "ACTION_OBSERVATION",
+        "thought": "Cần thu thập thêm bằng chứng thực tế từ các công cụ: check_asset, check_abuseipdb, query_rsyslog, query_suricata.",
+        "action": {
+          "tool": "check_abuseipdb",
+          "args": {
+            "ip": "192.168.100.50"
+          }
+        },
+        "observation": {
+          "ip": "192.168.100.50",
+          "is_public": false,
+          "abuse_confidence_score": 100,
+          "total_reports": 142,
+          "country_code": "VN (Lab Simulation)",
+          "usage_type": "Data Center/Web Hosting/Lab",
+          "domain": "attacker.lab",
+          "is_whitelisted": false,
+          "normalized_score": 10.0
+        }
+      },
+      {
+        "step": 1,
+        "phase": "ACTION_OBSERVATION",
+        "thought": "Cần thu thập thêm bằng chứng thực tế từ các công cụ: check_asset, check_abuseipdb, query_rsyslog, query_suricata.",
+        "action": {
+          "tool": "query_rsyslog",
+          "args": {
+            "end_time": "2026-11-22 08:23:14",
+            "ip": "10.0.0.10",
+            "start_time": "2026-11-22 08:22:52"
+          }
+        },
+        "observation": {
+          "query_ip": "10.0.0.10",
+          "service_filter": null,
+          "time_window": {
+            "gte": "2026-11-22T08:20:52+07:00",
+            "lte": "2026-11-22T08:25:14+07:00"
+          },
+          "total_wazuh_host_alerts": 0,
+          "total_raw_syslog_lines": 0,
+          "wazuh_host_alerts": [],
+          "raw_syslog_samples": [],
+          "permission_warnings": []
+        }
+      },
+      {
+        "step": 1,
+        "phase": "ACTION_OBSERVATION",
+        "thought": "Cần thu thập thêm bằng chứng thực tế từ các công cụ: check_asset, check_abuseipdb, query_rsyslog, query_suricata.",
+        "action": {
+          "tool": "query_suricata",
+          "args": {
+            "ip": "192.168.100.50",
+            "start_time": "2026-11-22 08:22:52",
+            "end_time": "2026-11-22 08:23:14"
+          }
+        },
+        "observation": {
+          "query_ip": "192.168.100.50",
+          "time_window": {
+            "gte": "2026-11-22T08:20:52+07:00",
+            "lte": "2026-11-22T08:25:14+07:00"
+          },
+          "total_matched": 25,
+          "network_evidences": [
+            {
+              "timestamp": "2026-11-22T08:22:52.641+0700",
+              "event_type": "alert",
+              "src_ip": "192.168.100.50",
+              "src_port": 0,
+              "dest_ip": "10.0.0.10",
+              "dest_port": 0,
+              "proto": "ICMP",
+              "signature_id": "1000001",
+              "signature": "[SOC TEST] ICMP Ping from External detected",
+              "category": "Network Event",
+              "severity": 3
+            },
+            {
+              "timestamp": "2026-11-22T08:22:52.642+0700",
+              "event_type": "alert",
+              "src_ip": "192.168.100.50",
+              "src_port": 0,
+              "dest_ip": "10.0.0.10",
+              "dest_port": 0,
+              "proto": "ICMP",
+              "signature_id": "1000001",
+              "signature": "[SOC TEST] ICMP Ping from External detected",
+              "category": "Network Event",
+              "severity": 3
+            },
+            {
+              "timestamp": "2026-11-22T08:22:52.644+0700",
+              "event_type": "alert",
+              "src_ip": "192.168.100.50",
+              "src_port": 0,
+              "dest_ip": "10.0.0.10",
+              "dest_port": 0,
+              "proto": "ICMP",
+              "signature_id": "1000001",
+              "signature": "[SOC TEST] ICMP Ping from External detected",
+              "category": "Network Event",
+              "severity": 3
+            },
+            {
+              "timestamp": "2026-11-22T08:22:52.646+0700",
+              "event_type": "alert",
+              "src_ip": "192.168.100.50",
+              "src_port": 0,
+              "dest_ip": "10.0.0.10",
+              "dest_port": 0,
+              "proto": "ICMP",
+              "signature_id": "1000001",
+              "signature": "[SOC TEST] ICMP Ping from External detected",
+              "category": "Network Event",
+              "severity": 3
+            },
+            {
+              "timestamp": "2026-11-22T08:22:54.645+0700",
+              "event_type": "alert",
+              "src_ip": "192.168.100.50",
+              "src_port": 0,
+              "dest_ip": "10.0.0.10",
+              "dest_port": 0,
+              "proto": "ICMP",
+              "signature_id": "1000001",
+              "signature": "[SOC TEST] ICMP Ping from External detected",
+              "category": "Network Event",
+              "severity": 3
+            },
+            {
+              "timestamp": "2026-11-22T08:22:54.646+0700",
+              "event_type": "alert",
+              "src_ip": "192.168.100.50",
+              "src_port": 0,
+              "dest_ip": "10.0.0.10",
+              "dest_port": 0,
+              "proto": "ICMP",
+              "signature_id": "1000001",
+              "signature": "[SOC TEST] ICMP Ping from External detected",
+              "category": "Network Event",
+              "severity": 3
+            },
+            {
+              "timestamp": "2026-11-22T08:22:54.648+0700",
+              "event_type": "alert",
+              "src_ip": "192.168.100.50",
+              "src_port": 0,
+              "dest_ip": "10.0.0.10",
+              "dest_port": 0,
+              "proto": "ICMP",
+              "signature_id": "1000001",
+              "signature": "[SOC TEST] ICMP Ping from External detected",
+              "category": "Network Event",
+              "severity": 3
+            },
+            {
+              "timestamp": "2026-11-22T08:22:54.650+0700",
+              "event_type": "alert",
+              "src_ip": "192.168.100.50",
+              "src_port": 0,
+              "dest_ip": "10.0.0.10",
+              "dest_port": 0,
+              "proto": "ICMP",
+              "signature_id": "1000001",
+              "signature": "[SOC TEST] ICMP Ping from External detected",
+              "category": "Network Event",
+              "severity": 3
+            },
+            {
+              "timestamp": "2026-11-22T08:22:56.648+0700",
+              "event_type": "alert",
+              "src_ip": "192.168.100.50",
+              "src_port": 0,
+              "dest_ip": "10.0.0.10",
+              "dest_port": 0,
+              "proto": "ICMP",
+              "signature_id": "1000001",
+              "signature": "[SOC TEST] ICMP Ping from External detected",
+              "category": "Network Event",
+              "severity": 3
+            },
+            {
+              "timestamp": "2026-11-22T08:22:56.648+0700",
+              "event_type": "alert",
+              "src_ip": "192.168.100.50",
+              "src_port": 0,
+              "dest_ip": "10.0.0.10",
+              "dest_port": 0,
+              "proto": "ICMP",
+              "signature_id": "1000001",
+              "signature": "[SOC TEST] ICMP Ping from External detected",
+              "category": "Network Event",
+              "severity": 3
+            },
+            {
+              "timestamp": "2026-11-22T08:22:56.654+0700",
+              "event_type": "alert",
+              "src_ip": "192.168.100.50",
+              "src_port": 0,
+              "dest_ip": "10.0.0.10",
+              "dest_port": 0,
+              "proto": "ICMP",
+              "signature_id": "1000001",
+              "signature": "[SOC TEST] ICMP Ping from External detected",
+              "category": "Network Event",
+              "severity": 3
+            },
+            {
+              "timestamp": "2026-11-22T08:22:56.654+0700",
+              "event_type": "alert",
+              "src_ip": "192.168.100.50",
+              "src_port": 0,
+              "dest_ip": "10.0.0.10",
+              "dest_port": 0,
+              "proto": "ICMP",
+              "signature_id": "1000001",
+              "signature": "[SOC TEST] ICMP Ping from External detected",
+              "category": "Network Event",
+              "severity": 3
+            },
+            {
+              "timestamp": "2026-11-22T08:22:58.648+0700",
+              "event_type": "alert",
+              "src_ip": "192.168.100.50",
+              "src_port": 0,
+              "dest_ip": "10.0.0.10",
+              "dest_port": 0,
+              "proto": "ICMP",
+              "signature_id": "1000001",
+              "signature": "[SOC TEST] ICMP Ping from External detected",
+              "category": "Network Event",
+              "severity": 3
+            },
+            {
+              "timestamp": "2026-11-22T08:22:58.653+0700",
+              "event_type": "alert",
+              "src_ip": "192.168.100.50",
+              "src_port": 0,
+              "dest_ip": "10.0.0.10",
+              "dest_port": 0,
+              "proto": "ICMP",
+              "signature_id": "1000001",
+              "signature": "[SOC TEST] ICMP Ping from External detected",
+              "category": "Network Event",
+              "severity": 3
+            },
+            {
+              "timestamp": "2026-11-22T08:22:58.653+0700",
+              "event_type": "alert",
+              "src_ip": "192.168.100.50",
+              "src_port": 0,
+              "dest_ip": "10.0.0.10",
+              "dest_port": 0,
+              "proto": "ICMP",
+              "signature_id": "1000001",
+              "signature": "[SOC TEST] ICMP Ping from External detected",
+              "category": "Network Event",
+              "severity": 3
+            },
+            {
+              "timestamp": "2026-11-22T08:22:58.653+0700",
+              "event_type": "alert",
+              "src_ip": "192.168.100.50",
+              "src_port": 0,
+              "dest_ip": "10.0.0.10",
+              "dest_port": 0,
+              "proto": "ICMP",
+              "signature_id": "1000001",
+              "signature": "[SOC TEST] ICMP Ping from External detected",
+              "category": "Network Event",
+              "severity": 3
+            },
+            {
+              "timestamp": "2026-11-22T08:23:00.650+0700",
+              "event_type": "alert",
+              "src_ip": "192.168.100.50",
+              "src_port": 0,
+              "dest_ip": "10.0.0.10",
+              "dest_port": 0,
+              "proto": "ICMP",
+              "signature_id": "1000001",
+              "signature": "[SOC TEST] ICMP Ping from External detected",
+              "category": "Network Event",
+              "severity": 3
+            },
+            {
+              "timestamp": "2026-11-22T08:23:00.650+0700",
+              "event_type": "alert",
+              "src_ip": "192.168.100.50",
+              "src_port": 0,
+              "dest_ip": "10.0.0.10",
+              "dest_port": 0,
+              "proto": "ICMP",
+              "signature_id": "1000001",
+              "signature": "[SOC TEST] ICMP Ping from External detected",
+              "category": "Network Event",
+              "severity": 3
+            },
+            {
+              "timestamp": "2026-11-22T08:23:00.653+0700",
+              "event_type": "alert",
+              "src_ip": "192.168.100.50",
+              "src_port": 0,
+              "dest_ip": "10.0.0.10",
+              "dest_port": 0,
+              "proto": "ICMP",
+              "signature_id": "1000001",
+              "signature": "[SOC TEST] ICMP Ping from External detected",
+              "category": "Network Event",
+              "severity": 3
+            },
+            {
+              "timestamp": "2026-11-22T08:23:00.655+0700",
+              "event_type": "alert",
+              "src_ip": "192.168.100.50",
+              "src_port": 0,
+              "dest_ip": "10.0.0.10",
+              "dest_port": 0,
+              "proto": "ICMP",
+              "signature_id": "1000001",
+              "signature": "[SOC TEST] ICMP Ping from External detected",
+              "category": "Network Event",
+              "severity": 3
+            },
+            {
+              "timestamp": "2026-11-22T08:23:14.662+0700",
+              "event_type": "alert",
+              "src_ip": "192.168.100.50",
+              "src_port": 0,
+              "dest_ip": "10.0.0.10",
+              "dest_port": 0,
+              "proto": "ICMP",
+              "signature_id": "1000001",
+              "signature": "[SOC TEST] ICMP Ping from External detected",
+              "category": "Network Event",
+              "severity": 3
+            },
+            {
+              "timestamp": "2026-11-22T08:23:14.667+0700",
+              "event_type": "alert",
+              "src_ip": "192.168.100.50",
+              "src_port": 0,
+              "dest_ip": "10.0.0.10",
+              "dest_port": 0,
+              "proto": "ICMP",
+              "signature_id": "1000001",
+              "signature": "[SOC TEST] ICMP Ping from External detected",
+              "category": "Network Event",
+              "severity": 3
+            },
+            {
+              "timestamp": "2026-11-22T08:23:14.667+0700",
+              "event_type": "alert",
+              "src_ip": "192.168.100.50",
+              "src_port": 0,
+              "dest_ip": "10.0.0.10",
+              "dest_port": 0,
+              "proto": "ICMP",
+              "signature_id": "1000001",
+              "signature": "[SOC TEST] ICMP Ping from External detected",
+              "category": "Network Event",
+              "severity": 3
+            },
+            {
+              "timestamp": "2026-11-22T08:23:14.667+0700",
+              "event_type": "alert",
+              "src_ip": "192.168.100.50",
+              "src_port": 0,
+              "dest_ip": "10.0.0.10",
+              "dest_port": 0,
+              "proto": "ICMP",
+              "signature_id": "1000001",
+              "signature": "[SOC TEST] ICMP Ping from External detected",
+              "category": "Network Event",
+              "severity": 3
+            },
+            {
+              "timestamp": "2026-11-22T08:23:14.709+0700",
+              "event_type": "alert",
+              "src_ip": "192.168.100.50",
+              "src_port": 39465,
+              "dest_ip": "10.0.0.10",
+              "dest_port": 15,
+              "proto": "TCP",
+              "signature_id": "1000002",
+              "signature": "[SOC TEST] Nmap Scan detected",
+              "category": "Network Event",
+              "severity": 3
+            }
+          ]
+        }
+      },
+      {
+        "step": 2,
+        "phase": "CONCLUSION",
+        "thought": "Kết quả điều tra sự cố **INC-20261122-082252-192_168_100_50**:\n\n### 1. Phân tích bằng chứng\n* **Tài sản mục tiêu:** `10.0.0.10` (Victim-Ubuntu) là máy chủ Web nội bộ có mức độ trọng yếu cao (Criticality: High).\n* **IP nguồn:** `192.168.100.50` có điểm uy tín độc hại tối đa (Abuse Confidence Score: 100), xác định là nguồn tấn công trong môi trường giả lập.\n* **Hoạt động mạng (Suricata):** Ghi nhận 25 cảnh báo từ Suricata, bao gồm:\n * ICMP Ping (Signature 1000001): Hoạt động thăm dò kết nối (Host Discovery).\n * Nmap Scan (Signature 1000002): Hoạt động quét cổng (Port Scanning) nhắm vào máy chủ nạn nhân.\n* **Log hệ thống (Rsyslog/Wazuh):** Không ghi nhận bất kỳ log đăng nhập, thực thi lệnh hoặc cảnh báo bảo mật nào trên máy chủ `10.0.0.10` trong khoảng thời gian xảy ra sự cố.\n\n### 2. Kết luận\nSự cố là hoạt động **thăm dò mạng (Reconnaissance)** từ IP `192.168.100.50` nhắm vào máy chủ Web `10.0.0.10`. Dựa trên dữ liệu log hệ thống, **chưa ghi nhận dấu hiệu xâm nhập thành công** hoặc hành vi khai thác trái phép trên máy chủ nạn nhân. Suricata đã phát hiện và cảnh báo kịp thời các hành vi quét mạng này.\n\n### 3. MITRE ATT&CK Mapping\n* **T1595.001:** Active Scanning: Scanning IP Blocks (Quét mạng).\n* **T1595.002:** Active Scanning: Vulnerability Scanning (Quét lỗ hổng/cổng).\n\n**Khuyến nghị:** Cấu hình tường lửa (Firewall) để chặn IP `192.168.100.50` truy cập vào các tài sản quan trọng và tiếp tục giám sát các hành vi bất thường từ dải IP này."
+      }
+    ],
+    "report": {
+      "incident_id": "INC-20261122-082252-192_168_100_50",
+      "attacker_ip": "192.168.100.50",
+      "target_ip": "10.0.0.10",
+      "attack_type": "Network Reconnaissance (ICMP Ping & Port Scan)",
+      "mitre_technique": "T1595.001 - Active Scanning: Scanning IP Blocks, T1595.002 - Active Scanning: Vulnerability Scanning",
+      "threat_intel_assessment": "IP nguồn có điểm uy tín độc hại tối đa (Abuse Confidence Score: 100/100) với 142 báo cáo vi phạm, được xác định là nguồn tấn công trong môi trường giả lập.",
+      "target_criticality": "Máy chủ Web nội bộ (Victim-Ubuntu) có mức độ trọng yếu cao (Criticality: High).",
+      "attack_status": "Đang thăm dò (Scanning)",
+      "evidence_timeline": [
+        "2026-11-22 08:22:52: Bắt đầu ghi nhận các cảnh báo ICMP Ping từ 192.168.100.50 nhắm vào 10.0.0.10.",
+        "2026-11-22 08:22:52 - 08:23:14: Tổng cộng 24 cảnh báo ICMP Ping (Signature 1000001) được ghi nhận.",
+        "2026-11-22 08:23:14: Ghi nhận cảnh báo Nmap Scan (Signature 1000002) nhắm vào cổng 15 trên máy chủ mục tiêu.",
+        "2026-11-22 08:20:52 - 08:25:14: Kiểm tra log hệ thống (Rsyslog/Wazuh) trên máy chủ 10.0.0.10 không phát hiện dấu hiệu xâm nhập hoặc thực thi lệnh bất thường."
+      ],
+      "risk_level": "HIGH",
+      "reasoning_summary": "Sự cố là hoạt động thăm dò mạng chủ động từ IP độc hại. Mặc dù hệ thống IDS (Suricata) đã phát hiện hành vi quét cổng và ping, nhưng dữ liệu log từ máy chủ nạn nhân cho thấy chưa có dấu hiệu xâm nhập thành công hay khai thác lỗ hổng. Do tài sản mục tiêu có mức độ quan trọng cao, hành vi này cần được ngăn chặn ngay lập tức.",
+      "recommended_action": "Cấu hình tường lửa (Firewall) để chặn vĩnh viễn IP 192.168.100.50 truy cập vào dải mạng nội bộ. Tiếp tục giám sát các log hệ thống trên máy chủ 10.0.0.10 để phát hiện các dấu hiệu bất thường sau thời điểm quét.",
+      "should_block_ip": true
+    }
+  },
+  {
+    "incident_id": "INC-20261122-082635-192_168_100_50",
+    "llm_provider": "gemini",
+    "investigated_at": "2026-11-22 08:36:45",
+    "investigation_time_sec": 7.8,
+    "total_steps": 5,
+    "incident_snapshot": {
+      "start_time": "2026-11-22 08:26:35",
+      "end_time": "2026-11-22 08:26:37",
+      "alert_count": 7,
+      "risk_score": 7.59
+    },
+    "reasoning_trace": [
+      {
+        "step": 1,
+        "phase": "ACTION_OBSERVATION",
+        "thought": "Cần thu thập thêm bằng chứng thực tế từ các công cụ: check_asset, check_abuseipdb, query_rsyslog, query_suricata.",
+        "action": {
+          "tool": "check_asset",
+          "args": {
+            "ip": "10.0.0.10"
+          }
+        },
+        "observation": {
+          "ip": "10.0.0.10",
+          "in_inventory": true,
+          "hostname": "Victim-Ubuntu",
+          "role": "Internal Web Server",
+          "criticality_level": "High",
+          "criticality_score": 10.0
+        }
+      },
+      {
+        "step": 1,
+        "phase": "ACTION_OBSERVATION",
+        "thought": "Cần thu thập thêm bằng chứng thực tế từ các công cụ: check_asset, check_abuseipdb, query_rsyslog, query_suricata.",
+        "action": {
+          "tool": "check_abuseipdb",
+          "args": {
+            "ip": "192.168.100.50"
+          }
+        },
+        "observation": {
+          "ip": "192.168.100.50",
+          "is_public": false,
+          "abuse_confidence_score": 100,
+          "total_reports": 142,
+          "country_code": "VN (Lab Simulation)",
+          "usage_type": "Data Center/Web Hosting/Lab",
+          "domain": "attacker.lab",
+          "is_whitelisted": false,
+          "normalized_score": 10.0
+        }
+      },
+      {
+        "step": 1,
+        "phase": "ACTION_OBSERVATION",
+        "thought": "Cần thu thập thêm bằng chứng thực tế từ các công cụ: check_asset, check_abuseipdb, query_rsyslog, query_suricata.",
+        "action": {
+          "tool": "query_rsyslog",
+          "args": {
+            "ip": "10.0.0.10",
+            "end_time": "2026-11-22 08:26:37",
+            "start_time": "2026-11-22 08:26:35"
+          }
+        },
+        "observation": {
+          "query_ip": "10.0.0.10",
+          "service_filter": null,
+          "time_window": {
+            "gte": "2026-11-22T08:24:35+07:00",
+            "lte": "2026-11-22T08:28:37+07:00"
+          },
+          "total_wazuh_host_alerts": 9,
+          "total_raw_syslog_lines": 19,
+          "wazuh_host_alerts": [
+            {
+              "timestamp": "2026-11-22T08:26:35.385+0700",
+              "host_ip": "10.0.0.10",
+              "host_name": "Victim-Ubuntu",
+              "service": "sshd",
+              "src_ip": null,
+              "dst_user": "dochien(uid=1000)",
+              "rule_id": "5501",
+              "severity": 3,
+              "description": "PAM: Login session opened.",
+              "raw_log": "Nov 22 01:26:34 log-client-01 sshd[11962]: pam_unix(sshd:session): session opened for user dochien(uid=1000) by (uid=0)"
+            },
+            {
+              "timestamp": "2026-11-22T08:26:35.385+0700",
+              "host_ip": "10.0.0.10",
+              "host_name": "Victim-Ubuntu",
+              "service": "sshd",
+              "src_ip": "192.168.100.50",
+              "dst_user": "dochien",
+              "rule_id": "5503",
+              "severity": 5,
+              "description": "PAM: User login failed.",
+              "raw_log": "Nov 22 01:26:33 log-client-01 sshd[11960]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.100.50 user=dochien"
+            },
+            {
+              "timestamp": "2026-11-22T08:26:35.385+0700",
+              "host_ip": "10.0.0.10",
+              "host_name": "Victim-Ubuntu",
+              "service": "sshd",
+              "src_ip": "192.168.100.50",
+              "dst_user": "dochien",
+              "rule_id": "5503",
+              "severity": 5,
+              "description": "PAM: User login failed.",
+              "raw_log": "Nov 22 01:26:33 log-client-01 sshd[11961]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.100.50 user=dochien"
+            },
+            {
+              "timestamp": "2026-11-22T08:26:35.385+0700",
+              "host_ip": "10.0.0.10",
+              "host_name": "Victim-Ubuntu",
+              "service": "sshd",
+              "src_ip": "192.168.100.50",
+              "dst_user": "dochien",
+              "rule_id": "5503",
+              "severity": 5,
+              "description": "PAM: User login failed.",
+              "raw_log": "Nov 22 01:26:33 log-client-01 sshd[11963]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.100.50 user=dochien"
+            },
+            {
+              "timestamp": "2026-11-22T08:26:35.385+0700",
+              "host_ip": "10.0.0.10",
+              "host_name": "Victim-Ubuntu",
+              "service": "sshd",
+              "src_ip": "192.168.100.50",
+              "dst_user": "dochien",
+              "rule_id": "5715",
+              "severity": 3,
+              "description": "sshd: authentication success.",
+              "raw_log": "Nov 22 01:26:34 log-client-01 sshd[11962]: Accepted password for dochien from 192.168.100.50 port 42458 ssh2"
+            },
+            {
+              "timestamp": "2026-11-22T08:26:37.351+0700",
+              "host_ip": "10.0.0.10",
+              "host_name": "Victim-Ubuntu",
+              "service": "sshd",
+              "src_ip": null,
+              "dst_user": "dochien",
+              "rule_id": "5502",
+              "severity": 3,
+              "description": "PAM: Login session closed.",
+              "raw_log": "Nov 22 01:26:34 log-client-01 sshd[11962]: pam_unix(sshd:session): session closed for user dochien"
+            },
+            {
+              "timestamp": "2026-11-22T08:26:37.353+0700",
+              "host_ip": "10.0.0.10",
+              "host_name": "Victim-Ubuntu",
+              "service": "sshd",
+              "src_ip": "192.168.100.50",
+              "dst_user": "dochien",
+              "rule_id": "5760",
+              "severity": 5,
+              "description": "sshd: authentication failed.",
+              "raw_log": "Nov 22 01:26:35 log-client-01 sshd[11960]: Failed password for dochien from 192.168.100.50 port 42440 ssh2"
+            },
+            {
+              "timestamp": "2026-11-22T08:26:37.356+0700",
+              "host_ip": "10.0.0.10",
+              "host_name": "Victim-Ubuntu",
+              "service": "sshd",
+              "src_ip": "192.168.100.50",
+              "dst_user": "dochien",
+              "rule_id": "5760",
+              "severity": 5,
+              "description": "sshd: authentication failed.",
+              "raw_log": "Nov 22 01:26:35 log-client-01 sshd[11961]: Failed password for dochien from 192.168.100.50 port 42442 ssh2"
+            },
+            {
+              "timestamp": "2026-11-22T08:26:37.358+0700",
+              "host_ip": "10.0.0.10",
+              "host_name": "Victim-Ubuntu",
+              "service": "sshd",
+              "src_ip": "192.168.100.50",
+              "dst_user": "dochien",
+              "rule_id": "5760",
+              "severity": 5,
+              "description": "sshd: authentication failed.",
+              "raw_log": "Nov 22 01:26:35 log-client-01 sshd[11963]: Failed password for dochien from 192.168.100.50 port 42466 ssh2"
+            }
+          ],
+          "raw_syslog_samples": [
+            {
+              "timestamp": "2026-11-22 08:26:32",
+              "service": "sshd",
+              "raw_line": "Nov 22 08:26:32 log-client-01 sshd[11958]: Received disconnect from 192.168.100.50 port 42428:11: Bye Bye [preauth]"
+            },
+            {
+              "timestamp": "2026-11-22 08:26:32",
+              "service": "sshd",
+              "raw_line": "Nov 22 08:26:32 log-client-01 sshd[11958]: Disconnected from authenticating user dochien 192.168.100.50 port 42428 [preauth]"
+            },
+            {
+              "timestamp": "2026-11-22 08:26:33",
+              "service": "sshd",
+              "raw_line": "Nov 22 08:26:33 log-client-01 sshd[11960]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.100.50 user=dochien"
+            },
+            {
+              "timestamp": "2026-11-22 08:26:33",
+              "service": "sshd",
+              "raw_line": "Nov 22 08:26:33 log-client-01 sshd[11961]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.100.50 user=dochien"
+            },
+            {
+              "timestamp": "2026-11-22 08:26:33",
+              "service": "sshd",
+              "raw_line": "Nov 22 08:26:33 log-client-01 sshd[11963]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=192.168.100.50 user=dochien"
+            },
+            {
+              "timestamp": "2026-11-22 08:26:34",
+              "service": "systemd-logind",
+              "raw_line": "Nov 22 08:26:34 log-client-01 systemd-logind[829]: New session 125 of user dochien."
+            },
+            {
+              "timestamp": "2026-11-22 08:26:34",
+              "service": "systemd-logind",
+              "raw_line": "Nov 22 08:26:34 log-client-01 systemd-logind[829]: Session 125 logged out. Waiting for processes to exit."
+            },
+            {
+              "timestamp": "2026-11-22 08:26:34",
+              "service": "sshd",
+              "raw_line": "Nov 22 08:26:34 log-client-01 sshd[11962]: Accepted password for dochien from 192.168.100.50 port 42458 ssh2"
+            },
+            {
+              "timestamp": "2026-11-22 08:26:34",
+              "service": "sshd",
+              "raw_line": "Nov 22 08:26:34 log-client-01 sshd[11962]: pam_unix(sshd:session): session opened for user dochien(uid=1000) by (uid=0)"
+            },
+            {
+              "timestamp": "2026-11-22 08:26:34",
+              "service": "sshd",
+              "raw_line": "Nov 22 08:26:34 log-client-01 sshd[11962]: pam_unix(sshd:session): session closed for user dochien"
+            },
+            {
+              "timestamp": "2026-11-22 08:26:35",
+              "service": "sshd",
+              "raw_line": "Nov 22 08:26:35 log-client-01 sshd[11960]: Failed password for dochien from 192.168.100.50 port 42440 ssh2"
+            },
+            {
+              "timestamp": "2026-11-22 08:26:35",
+              "service": "sshd",
+              "raw_line": "Nov 22 08:26:35 log-client-01 sshd[11961]: Failed password for dochien from 192.168.100.50 port 42442 ssh2"
+            },
+            {
+              "timestamp": "2026-11-22 08:26:35",
+              "service": "sshd",
+              "raw_line": "Nov 22 08:26:35 log-client-01 sshd[11963]: Failed password for dochien from 192.168.100.50 port 42466 ssh2"
+            },
+            {
+              "timestamp": "2026-11-22 08:26:35",
+              "service": "sshd",
+              "raw_line": "Nov 22 08:26:35 log-client-01 sshd[11960]: Connection closed by authenticating user dochien 192.168.100.50 port 42440 [preauth]"
+            },
+            {
+              "timestamp": "2026-11-22 08:26:35",
+              "service": "sshd",
+              "raw_line": "Nov 22 08:26:35 log-client-01 sshd[11961]: Connection closed by authenticating user dochien 192.168.100.50 port 42442 [preauth]"
+            },
+            {
+              "timestamp": "2026-11-22 08:26:35",
+              "service": "sshd",
+              "raw_line": "Nov 22 08:26:35 log-client-01 sshd[11963]: Connection closed by authenticating user dochien 192.168.100.50 port 42466 [preauth]"
+            },
+            {
+              "timestamp": "2026-11-22 08:26:36",
+              "service": "systemd-logind",
+              "raw_line": "Nov 22 08:26:36 log-client-01 systemd-logind[829]: Removed session 125."
+            },
+            {
+              "timestamp": "2026-11-22 08:26:58",
+              "service": "check-new-release-gtk",
+              "raw_line": "Nov 22 08:26:58 log-client-01 check-new-release-gtk[12036]: WARNING:root:timeout reached, exiting"
+            },
+            {
+              "timestamp": "2026-11-22 08:26:58",
+              "service": "check-new-release-gtk",
+              "raw_line": "Nov 22 08:26:58 log-client-01 check-new-release-gtk[12036]: Failed to connect to https://changelogs.ubuntu.com/meta-release-lts. Check your Internet connection or proxy settings"
+            }
+          ],
+          "permission_warnings": []
+        }
+      },
+      {
+        "step": 1,
+        "phase": "ACTION_OBSERVATION",
+        "thought": "Cần thu thập thêm bằng chứng thực tế từ các công cụ: check_asset, check_abuseipdb, query_rsyslog, query_suricata.",
+        "action": {
+          "tool": "query_suricata",
+          "args": {
+            "ip": "192.168.100.50",
+            "start_time": "2026-11-22 08:26:35",
+            "end_time": "2026-11-22 08:26:37"
+          }
+        },
+        "observation": {
+          "query_ip": "192.168.100.50",
+          "time_window": {
+            "gte": "2026-11-22T08:24:35+07:00",
+            "lte": "2026-11-22T08:28:37+07:00"
+          },
+          "total_matched": 0,
+          "network_evidences": []
+        }
+      },
+      {
+        "step": 2,
+        "phase": "CONCLUSION",
+        "thought": "Kết quả điều tra sự cố **INC-20261122-082635-192_168_100_50**:\n\n### 1. Phân tích bằng chứng\n* **Tài sản (10.0.0.10):** Là máy chủ Web nội bộ (Internal Web Server) có mức độ trọng yếu **High**.\n* **IP nguồn (192.168.100.50):** Có điểm uy tín độc hại tối đa (100/100), xác nhận là nguồn tấn công từ môi trường Lab.\n* **Log hệ thống (Rsyslog/Wazuh):**\n * Ghi nhận chuỗi hành vi đăng nhập SSH từ IP `192.168.100.50` vào tài khoản `dochien`.\n * Có các nỗ lực xác thực thất bại (PAM failure, Failed password) xen kẽ với một lần **đăng nhập thành công** lúc `08:26:34`.\n * Phiên làm việc của người dùng `dochien` diễn ra rất ngắn (mở và đóng gần như ngay lập tức).\n* **Mạng (Suricata):** Không ghi nhận cảnh báo IDS nào từ lưu lượng mạng, cho thấy đây là các kết nối SSH hợp lệ về mặt giao thức nhưng bất thường về hành vi xác thực.\n\n### 2. Kết luận\nSự cố là hành vi **Brute Force/Password Spraying** nhắm vào tài khoản `dochien` trên máy chủ Web. Kẻ tấn công đã thành công trong việc truy cập vào hệ thống thông qua SSH.\n\n* **Trạng thái:** Xâm nhập thành công (Successful Login).\n* **MITRE ATT&CK:**\n * **T1110.001** - Brute Force: Password Guessing.\n * **T1078.004** - Valid Accounts: Cloud Accounts (hoặc Local Accounts).\n\n**Khuyến nghị:**\n1. Vô hiệu hóa ngay lập tức tài khoản `dochien` hoặc thay đổi mật khẩu phức tạp hơn.\n2. Kiểm tra các lệnh đã thực thi trong phiên làm việc lúc `08:26:34` (nếu có log shell history).\n3. Cấu hình giới hạn số lần thử đăng nhập SSH (ví dụ: sử dụng `fail2ban`) để tự động chặn các IP có hành vi dò quét mật khẩu."
+      }
+    ],
+    "report": {
+      "incident_id": "INC-20261122-082635-192_168_100_50",
+      "attacker_ip": "192.168.100.50",
+      "target_ip": "10.0.0.10",
+      "attack_type": "Brute Force",
+      "mitre_technique": "T1110.001 - Brute Force: Password Guessing, T1078.004 - Valid Accounts",
+      "threat_intel_assessment": "IP nguồn có điểm uy tín độc hại 100/100 trên AbuseIPDB, được xác định là nguồn tấn công từ môi trường Lab với lịch sử 142 báo cáo vi phạm.",
+      "target_criticality": "Máy chủ Web nội bộ (Internal Web Server) với mức độ trọng yếu High (điểm 10.0).",
+      "attack_status": "Thành công (Success)",
+      "evidence_timeline": [
+        "08:26:33: Ghi nhận nhiều nỗ lực xác thực thất bại (PAM failure) từ IP 192.168.100.50 vào tài khoản dochien.",
+        "08:26:34: Đăng nhập SSH thành công vào tài khoản dochien từ IP 192.168.100.50.",
+        "08:26:34: Phiên làm việc của người dùng dochien được mở và đóng gần như ngay lập tức.",
+        "08:26:35: Tiếp tục ghi nhận các nỗ lực xác thực thất bại (Failed password) từ IP 192.168.100.50."
+      ],
+      "risk_level": "CRITICAL",
+      "reasoning_summary": "Kẻ tấn công đã thực hiện kỹ thuật Brute Force nhắm vào tài khoản dochien trên máy chủ Web. Mặc dù có nhiều lần xác thực thất bại, kẻ tấn công đã thành công trong việc truy cập hệ thống vào lúc 08:26:34. Hành vi này cho thấy tài khoản đã bị xâm nhập, đòi hỏi phản ứng xử lý sự cố ngay lập tức.",
+      "recommended_action": "1. Vô hiệu hóa tài khoản dochien ngay lập tức và yêu cầu thay đổi mật khẩu phức tạp. 2. Chặn IP 192.168.100.50 trên tường lửa. 3. Kiểm tra nhật ký shell history để xác định các lệnh đã thực thi sau khi đăng nhập thành công. 4. Cấu hình fail2ban để tự động chặn các IP có hành vi dò quét mật khẩu SSH.",
+      "should_block_ip": true
+    }
+  },
+  {
+    "incident_id": "INC-20261122-083231-192_168_100_50",
+    "llm_provider": "gemini",
+    "investigated_at": "2026-11-22 08:36:52",
+    "investigation_time_sec": 6.98,
+    "total_steps": 5,
+    "incident_snapshot": {
+      "start_time": "2026-11-22 08:32:31",
+      "end_time": "2026-11-22 08:32:31",
+      "alert_count": 2,
+      "risk_score": 6.35
+    },
+    "reasoning_trace": [
+      {
+        "step": 1,
+        "phase": "ACTION_OBSERVATION",
+        "thought": "Cần thu thập thêm bằng chứng thực tế từ các công cụ: check_asset, check_abuseipdb, query_rsyslog, query_suricata.",
+        "action": {
+          "tool": "check_asset",
+          "args": {
+            "ip": "10.0.0.10"
+          }
+        },
+        "observation": {
+          "ip": "10.0.0.10",
+          "in_inventory": true,
+          "hostname": "Victim-Ubuntu",
+          "role": "Internal Web Server",
+          "criticality_level": "High",
+          "criticality_score": 10.0
+        }
+      },
+      {
+        "step": 1,
+        "phase": "ACTION_OBSERVATION",
+        "thought": "Cần thu thập thêm bằng chứng thực tế từ các công cụ: check_asset, check_abuseipdb, query_rsyslog, query_suricata.",
+        "action": {
+          "tool": "check_abuseipdb",
+          "args": {
+            "ip": "192.168.100.50"
+          }
+        },
+        "observation": {
+          "ip": "192.168.100.50",
+          "is_public": false,
+          "abuse_confidence_score": 100,
+          "total_reports": 142,
+          "country_code": "VN (Lab Simulation)",
+          "usage_type": "Data Center/Web Hosting/Lab",
+          "domain": "attacker.lab",
+          "is_whitelisted": false,
+          "normalized_score": 10.0
+        }
+      },
+      {
+        "step": 1,
+        "phase": "ACTION_OBSERVATION",
+        "thought": "Cần thu thập thêm bằng chứng thực tế từ các công cụ: check_asset, check_abuseipdb, query_rsyslog, query_suricata.",
+        "action": {
+          "tool": "query_rsyslog",
+          "args": {
+            "ip": "10.0.0.10",
+            "end_time": "2026-11-22 08:32:31",
+            "start_time": "2026-11-22 08:32:31"
+          }
+        },
+        "observation": {
+          "query_ip": "10.0.0.10",
+          "service_filter": null,
+          "time_window": {
+            "gte": "2026-11-22T08:30:31+07:00",
+            "lte": "2026-11-22T08:34:31+07:00"
+          },
+          "total_wazuh_host_alerts": 0,
+          "total_raw_syslog_lines": 0,
+          "wazuh_host_alerts": [],
+          "raw_syslog_samples": [],
+          "permission_warnings": []
+        }
+      },
+      {
+        "step": 1,
+        "phase": "ACTION_OBSERVATION",
+        "thought": "Cần thu thập thêm bằng chứng thực tế từ các công cụ: check_asset, check_abuseipdb, query_rsyslog, query_suricata.",
+        "action": {
+          "tool": "query_suricata",
+          "args": {
+            "ip": "192.168.100.50",
+            "start_time": "2026-11-22 08:32:31",
+            "end_time": "2026-11-22 08:32:31"
+          }
+        },
+        "observation": {
+          "query_ip": "192.168.100.50",
+          "time_window": {
+            "gte": "2026-11-22T08:30:31+07:00",
+            "lte": "2026-11-22T08:34:31+07:00"
+          },
+          "total_matched": 2,
+          "network_evidences": [
+            {
+              "timestamp": "2026-11-22T08:32:31.226+0700",
+              "event_type": "alert",
+              "src_ip": "192.168.100.50",
+              "src_port": 47238,
+              "dest_ip": "10.0.0.10",
+              "dest_port": 8080,
+              "proto": "TCP",
+              "signature_id": "1000005",
+              "signature": "[SOC TEST] SQL Injection Detected - Admin Auth Bypass (POST)",
+              "category": "Network Event",
+              "severity": 3
+            },
+            {
+              "timestamp": "2026-11-22T08:32:31.233+0700",
+              "event_type": "alert",
+              "src_ip": "192.168.100.50",
+              "src_port": 47238,
+              "dest_ip": "10.0.0.10",
+              "dest_port": 8080,
+              "proto": "TCP",
+              "signature_id": "1000005",
+              "signature": "[SOC TEST] SQL Injection Detected - Admin Auth Bypass (POST)",
+              "category": "Network Event",
+              "severity": 3
+            }
+          ]
+        }
+      },
+      {
+        "step": 2,
+        "phase": "CONCLUSION",
+        "thought": "Kết quả điều tra sự cố **INC-20261122-083231-192_168_100_50**:\n\n### 1. Thông tin đối tượng\n* **Nạn nhân (10.0.0.10):** Máy chủ Web nội bộ (`Victim-Ubuntu`), mức độ trọng yếu **High**.\n* **Kẻ tấn công (192.168.100.50):** IP có độ uy tín thấp (Abuse Confidence Score: 100), ghi nhận 142 báo cáo độc hại trong môi trường Lab.\n\n### 2. Phân tích sự cố\n* **Dấu hiệu mạng:** Suricata ghi nhận 02 cảnh báo trùng lặp với chữ ký `1000005` ([SOC TEST] SQL Injection Detected - Admin Auth Bypass) nhắm vào cổng 8080 của máy chủ nạn nhân.\n* **Dấu hiệu trên máy chủ (Host-based):** Không ghi nhận bất kỳ log hệ thống (rsyslog) hoặc cảnh báo Wazuh nào liên quan đến hoạt động đăng nhập hoặc thực thi lệnh bất thường trên máy chủ 10.0.0.10 trong khung thời gian xảy ra sự cố.\n\n### 3. Kết luận\n* **Tình trạng:** Đây là một nỗ lực tấn công **SQL Injection** nhằm vượt qua xác thực quản trị viên.\n* **Kết quả:** Dựa trên dữ liệu log hiện có, **chưa ghi nhận dấu hiệu xâm nhập thành công** trên máy chủ nạn nhân. Suricata đã phát hiện hành vi nhưng do cơ chế IDS (chỉ giám sát), gói tin vẫn được gửi đến đích. Cần kiểm tra log ứng dụng web (Web Server Access/Error Logs) để xác định phản hồi của máy chủ đối với các yêu cầu này.\n\n**MITRE ATT&CK:**\n* **T1190:** Exploit Public-Facing Application (SQL Injection)."
+      }
+    ],
+    "report": {
+      "incident_id": "INC-20261122-083231-192_168_100_50",
+      "attacker_ip": "192.168.100.50",
+      "target_ip": "10.0.0.10",
+      "attack_type": "SQL Injection",
+      "mitre_technique": "T1190 - Exploit Public-Facing Application",
+      "threat_intel_assessment": "IP nguồn có độ uy tín cực thấp với Abuse Confidence Score là 100 và ghi nhận 142 báo cáo độc hại trong môi trường Lab, xác định là nguồn tấn công nguy hiểm.",
+      "target_criticality": "Máy chủ Web nội bộ (Victim-Ubuntu) có mức độ trọng yếu High, đóng vai trò quan trọng trong hạ tầng.",
+      "attack_status": "Đang thăm dò (Scanning)",
+      "evidence_timeline": [
+        "2026-11-22 08:32:31: Suricata phát hiện 02 cảnh báo SQL Injection (Signature 1000005) từ 192.168.100.50 nhắm vào 10.0.0.10:8080.",
+        "2026-11-22 08:32:31: Kiểm tra log hệ thống (rsyslog/Wazuh) trên máy chủ 10.0.0.10 không ghi nhận dấu hiệu xâm nhập hoặc thực thi lệnh bất thường."
+      ],
+      "risk_level": "HIGH",
+      "reasoning_summary": "Hệ thống IDS Suricata đã phát hiện hành vi tấn công SQL Injection nhắm vào máy chủ web. Tuy nhiên, do Suricata hoạt động ở chế độ giám sát (IDS), các gói tin vẫn được gửi đến đích. Phân tích log máy chủ không cho thấy dấu hiệu xâm nhập thành công tại thời điểm xảy ra sự cố. Đây được đánh giá là hành vi thăm dò hoặc tấn công chưa đạt được mục tiêu.",
+      "recommended_action": "Thực hiện chặn IP 192.168.100.50 trên tường lửa ngay lập tức. Kiểm tra log ứng dụng (Access/Error logs) của máy chủ 10.0.0.10 để xác định phản hồi của ứng dụng đối với các yêu cầu SQL Injection. Rà soát lỗ hổng bảo mật trên ứng dụng web đang chạy tại cổng 8080.",
+      "should_block_ip": true
+    }
+  }
+]
