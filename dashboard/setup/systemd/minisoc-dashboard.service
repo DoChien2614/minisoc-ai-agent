@@ -1,0 +1,22 @@
+[Unit]
+Description=Mini-SOC Dashboard (Streamlit) tren mang quan tri 172.16.10.100:8501
+After=network-online.target minisoc-pipeline.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=dochien
+Group=dochien
+WorkingDirectory=/opt/mini-soc/alert_grouping_stage2/dashboard
+# Chờ card quản trị có IP 172.16.10.100 rồi mới chạy (tối đa 120 giây)
+ExecStartPre=/bin/sh -c 'for i in $(seq 60); do ip -4 addr | grep -q 172.16.10.100 && exit 0; sleep 2; done; exit 1'
+ExecStart=/opt/mini-soc/alert_grouping_stage2/.venv/bin/streamlit run app.py --server.address 172.16.10.100 --server.port 8501
+Environment=PYTHONUNBUFFERED=1
+Restart=always
+RestartSec=10
+TimeoutStartSec=150
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

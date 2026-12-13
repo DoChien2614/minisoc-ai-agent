@@ -1,0 +1,14 @@
+<!-- Mini-SOC G5-05: thêm vào CUỐI file /var/ossec/etc/rules/local_rules.xml trên SOC Core.
+     Rule con của 86601 (Suricata alert), chỉ khớp chữ ký Nmap 1000002, dùng làm điểm kích hoạt Active Response.
+     Giữ level 3 và mô tả giống rule gốc để KHÔNG làm thay đổi dữ liệu đầu vào của pipeline (Risk Score). -->
+<group name="local,suricata,minisoc,">
+  <rule id="100200" level="3">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature_id">^1000002$</field>
+    <description>Suricata: Alert - $(alert.signature)</description>
+    <mitre>
+      <id>T1046</id>
+    </mitre>
+    <group>minisoc_active_response,</group>
+  </rule>
+</group>

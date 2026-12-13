@@ -1,0 +1,34 @@
+<!-- Mini-SOC G5-05: dán 3 khối dưới đây vào /var/ossec/etc/ossec.conf trên SOC Core,
+     bên trong thẻ <ossec_config> chính (ví dụ ngay trước dòng </ossec_config> cuối file). -->
+
+<!-- (1) Whitelist: Active Response không bao giờ chặn mạng nội bộ và mạng quản trị.
+     Hai dòng white_list này đặt BÊN TRONG khối <global> có sẵn. -->
+<!--
+    <white_list>10.0.0.0/24</white_list>
+    <white_list>172.16.10.0/24</white_list>
+-->
+
+<!-- (2) Khai báo lệnh Active Response tự viết cho cảnh báo Suricata (chạy trên Gateway) -->
+<command>
+  <name>soc-suricata-drop</name>
+  <executable>soc-suricata-drop.py</executable>
+  <timeout_allowed>yes</timeout_allowed>
+</command>
+
+<!-- (3a) SSH brute force trên Victim: dùng firewall-drop có sẵn, chặn tại chính Victim, tự gỡ sau 600 giây -->
+<active-response>
+  <disabled>no</disabled>
+  <command>firewall-drop</command>
+  <location>local</location>
+  <rules_id>5712,5763</rules_id>
+  <timeout>600</timeout>
+</active-response>
+
+<!-- (3b) Suricata phát hiện quét Nmap (rule 100200): chặn tại Gateway, tự gỡ sau 600 giây -->
+<active-response>
+  <disabled>no</disabled>
+  <command>soc-suricata-drop</command>
+  <location>local</location>
+  <rules_id>100200</rules_id>
+  <timeout>600</timeout>
+</active-response>
