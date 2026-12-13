@@ -1,0 +1,13 @@
+#!/bin/bash
+# /usr/local/sbin/soc-gate  (Gateway, chủ sở hữu root, quyền 755)
+# "Forced command" gắn với khóa SSH của SOC Core trong authorized_keys của user socblock.
+# Chỉ các lệnh sau được chuyển tiếp tới soc-block; mọi lệnh khác bị từ chối:
+#   block <IPv4> | unblock <IPv4> | unblock-auto <IPv4> | list | status
+set -f
+read -r -a args <<< "${SSH_ORIGINAL_COMMAND:-}"
+case "${args[0]:-}" in
+  block|unblock|unblock-auto) [ "${#args[@]}" -eq 2 ] && exec sudo -n /usr/local/sbin/soc-block "${args[0]}" "${args[1]}" ;;
+  list|status)                [ "${#args[@]}" -eq 1 ] && exec sudo -n /usr/local/sbin/soc-block "${args[0]}" ;;
+esac
+echo "Lenh khong duoc phep" >&2
+exit 2

@@ -1,0 +1,90 @@
+{
+  "_note": "Tài sản mạng nạn nhân CIC-IDS2017 (theo mô tả của bộ dữ liệu). Thang điểm giống assets.json của lab.",
+  "_home_nets": [
+    "192.168.10.0/24"
+  ],
+  "192.168.10.50": {
+    "hostname": "CIC-WebServer-Ubuntu16",
+    "role": "Public Web Server",
+    "criticality_level": "High",
+    "criticality_score": 10.0
+  },
+  "192.168.10.3": {
+    "hostname": "CIC-DC-WinServer2016",
+    "role": "Domain Controller & DNS",
+    "criticality_level": "Critical",
+    "criticality_score": 10.0
+  },
+  "192.168.10.51": {
+    "hostname": "CIC-Ubuntu12-Server",
+    "role": "Public Server",
+    "criticality_level": "High",
+    "criticality_score": 8.0
+  },
+  "192.168.10.19": {
+    "hostname": "CIC-Ubuntu14.4-32B",
+    "role": "Workstation",
+    "criticality_level": "Medium",
+    "criticality_score": 6.0
+  },
+  "192.168.10.17": {
+    "hostname": "CIC-Ubuntu14.4-64B",
+    "role": "Workstation",
+    "criticality_level": "Medium",
+    "criticality_score": 6.0
+  },
+  "192.168.10.16": {
+    "hostname": "CIC-Ubuntu16.4-32B",
+    "role": "Workstation",
+    "criticality_level": "Medium",
+    "criticality_score": 6.0
+  },
+  "192.168.10.12": {
+    "hostname": "CIC-Ubuntu16.4-64B",
+    "role": "Workstation",
+    "criticality_level": "Medium",
+    "criticality_score": 6.0
+  },
+  "192.168.10.9": {
+    "hostname": "CIC-Win7Pro",
+    "role": "Workstation",
+    "criticality_level": "Medium",
+    "criticality_score": 6.0
+  },
+  "192.168.10.5": {
+    "hostname": "CIC-Win8.1",
+    "role": "Workstation",
+    "criticality_level": "Medium",
+    "criticality_score": 6.0
+  },
+  "192.168.10.8": {
+    "hostname": "CIC-WinVista",
+    "role": "Workstation",
+    "criticality_level": "Medium",
+    "criticality_score": 6.0
+  },
+  "192.168.10.14": {
+    "hostname": "CIC-Win10Pro-32B",
+    "role": "Workstation",
+    "criticality_level": "Medium",
+    "criticality_score": 6.0
+  },
+  "192.168.10.15": {
+    "hostname": "CIC-Win10-64B",
+    "role": "Workstation",
+    "criticality_level": "Medium",
+    "criticality_score": 6.0
+  },
+  "192.168.10.25": {
+    "hostname": "CIC-MAC",
+    "role": "Workstation",
+    "criticality_level": "Medium",
+    "criticality_score": 6.0
+  },
+  "default": {
+    "hostname": "Unknown",
+    "role": "Standard Endpoint",
+    "criticality_level": "Low",
+    "criticality_score": 5.0
+  }
+}

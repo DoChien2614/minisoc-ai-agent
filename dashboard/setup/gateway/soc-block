@@ -1,0 +1,80 @@
+#!/bin/bash
+# /usr/local/sbin/soc-block  (Gateway, chủ sở hữu root, quyền 755)
+# Chặn / gỡ chặn IP cho Mini-SOC. Chạy với quyền root qua sudo.
+#   soc-block block        <IPv4>  -> chuyên viên chặn:  iptables -A SOC_BLOCK -s <IP> -j DROP   (G5-04)
+#   soc-block unblock      <IPv4>  -> gỡ chặn do chuyên viên đặt (SOC_BLOCK)
+#   soc-block unblock-auto <IPv4>  -> gỡ sớm chặn tự động của Wazuh Active Response (SOC_AUTO, G5-05)
+#   soc-block list                 -> bảng iptables của 2 chain
+#   soc-block status               -> dạng máy đọc:  MANUAL <ip> <epoch|->  /  AUTO <ip> <epoch|->
+# Chain SOC_BLOCK và SOC_AUTO đều gắn vào đầu INPUT và FORWARD.
+# Mọi lệnh iptables dùng "-w 10": chờ tối đa 10 giây nếu tiến trình khác (vd Wazuh Active Response) đang giữ khóa xtables.
+set -uo pipefail
+IPT=(/usr/sbin/iptables -w 10)
+MANUAL=SOC_BLOCK
+AUTO=SOC_AUTO
+STATE_DIR=/var/lib/soc-block          # lưu thời điểm chặn (iptables không lưu thời gian)
+LOG=/var/log/soc-block.log
+
+usage() { echo "Cach dung: soc-block block|unblock|unblock-auto <IPv4> | list | status" >&2; exit 2; }
+fail()  { echo "LOI: $*" >&2; exit 5; }
+
+valid_ipv4() {
+  [[ $1 =~ ^([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,3})$ ]] || return 1
+  local o; for o in "${BASH_REMATCH[@]:1}"; do (( 10#$o <= 255 )) || return 1; done
+}
+
+ensure_chain() {   # $1 = tên chain
+  "${IPT[@]}" -n -L "$1" >/dev/null 2>&1 || "${IPT[@]}" -N "$1" || fail "khong tao duoc chain $1"
+  local base; for base in INPUT FORWARD; do
+    "${IPT[@]}" -C "$base" -j "$1" 2>/dev/null || "${IPT[@]}" -I "$base" 1 -j "$1" || fail "khong gan duoc $1 vao $base"
+  done
+}
+
+chain_ips() {      # in các IP đang bị DROP trong chain $1
+  "${IPT[@]}" -S "$1" 2>/dev/null | awk '$1=="-A" && $0 ~ /-j DROP/ {for(i=1;i<=NF;i++) if($i=="-s"){sub("/32","",$(i+1)); print $(i+1)}}'
+}
+
+since_of() {       # thời điểm chặn đã lưu (epoch) hoặc "-"
+  local f="$STATE_DIR/$1"; [ -f "$f" ] && awk -v ip="$2" '$1==ip{t=$2} END{print (t?t:"-")}' "$f" || echo "-"
+}
+
+action=${1:-}
+case "$action" in
+  list)   [ $# -eq 1 ] || usage; ensure_chain "$MANUAL"; ensure_chain "$AUTO"
+          echo "== Chuyen vien chan ($MANUAL) =="; "${IPT[@]}" -n -L "$MANUAL" --line-numbers
+          echo "== Tu dong chan - Wazuh Active Response ($AUTO) =="; "${IPT[@]}" -n -L "$AUTO" --line-numbers; exit 0 ;;
+  status) [ $# -eq 1 ] || usage
+          for ip in $(chain_ips "$MANUAL"); do echo "MANUAL $ip $(since_of manual "$ip")"; done
+          for ip in $(chain_ips "$AUTO");   do echo "AUTO $ip $(since_of auto "$ip")"; done
+          echo "OK"; exit 0 ;;
+  block|unblock|unblock-auto) [ $# -eq 2 ] || usage ;;
+  *) usage ;;
+esac
+
+ip=$2
+valid_ipv4 "$ip" || { echo "IP khong hop le: $ip" >&2; exit 3; }
+case "$ip" in   # Guardrail: không bao giờ chặn mạng nội bộ, mạng quản trị, loopback và chính Gateway
+  10.0.0.*|172.16.10.*|127.*|0.*|192.168.100.1) echo "Tu choi: $ip thuoc dai duoc bao ve" >&2; exit 4 ;;
+esac
+mkdir -p "$STATE_DIR"
+
+case "$action" in
+  block)
+    ensure_chain "$MANUAL"
+    if "${IPT[@]}" -C "$MANUAL" -s "$ip" -j DROP 2>/dev/null; then echo "ALREADY_BLOCKED $ip"
+    else "${IPT[@]}" -A "$MANUAL" -s "$ip" -j DROP || fail "iptables khong them duoc rule cho $ip"
+         sed -i "/^$ip /d" "$STATE_DIR/manual" 2>/dev/null; echo "$ip $(date +%s)" >> "$STATE_DIR/manual"; echo "BLOCKED $ip"; fi ;;
+  unblock)
+    ensure_chain "$MANUAL"
+    if "${IPT[@]}" -C "$MANUAL" -s "$ip" -j DROP 2>/dev/null; then
+         while "${IPT[@]}" -C "$MANUAL" -s "$ip" -j DROP 2>/dev/null; do "${IPT[@]}" -D "$MANUAL" -s "$ip" -j DROP || fail "iptables khong xoa duoc rule"; done
+         sed -i "/^$ip /d" "$STATE_DIR/manual" 2>/dev/null; echo "UNBLOCKED $ip"
+    else echo "NOT_BLOCKED $ip"; fi ;;
+  unblock-auto)
+    ensure_chain "$AUTO"
+    if "${IPT[@]}" -C "$AUTO" -s "$ip" -j DROP 2>/dev/null; then
+         while "${IPT[@]}" -C "$AUTO" -s "$ip" -j DROP 2>/dev/null; do "${IPT[@]}" -D "$AUTO" -s "$ip" -j DROP || fail "iptables khong xoa duoc rule"; done
+         sed -i "/^$ip /d" "$STATE_DIR/auto" 2>/dev/null; echo "UNBLOCKED $ip"
+    else echo "NOT_BLOCKED $ip"; fi ;;
+esac
+echo "$(date '+%F %T') user=${SUDO_USER:-root} action=$action ip=$ip" >> "$LOG"

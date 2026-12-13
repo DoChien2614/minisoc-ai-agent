@@ -1,0 +1,19 @@
+[Unit]
+Description=Mini-SOC pipeline (G5-06): kéo alert Wazuh, gom nhóm DBSCAN, chấm Risk Score -> soc.db
+After=network-online.target wazuh-indexer.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=dochien
+Group=dochien
+WorkingDirectory=/opt/mini-soc/alert_grouping_stage2
+ExecStart=/opt/mini-soc/alert_grouping_stage2/.venv/bin/python pipeline_service.py
+Environment=PYTHONUNBUFFERED=1
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
