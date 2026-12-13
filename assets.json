@@ -1,0 +1,20 @@
+{
+  "10.0.0.10": {
+    "hostname": "Victim-Ubuntu",
+    "role": "Internal Web Server",
+    "criticality_level": "High",
+    "criticality_score": 10.0
+  },
+  "10.0.0.1": {
+    "hostname": "Gateway-IDS",
+    "role": "Perimeter Firewall",
+    "criticality_level": "Critical",
+    "criticality_score": 10.0
+  },
+  "default": {
+    "hostname": "Unknown",
+    "role": "Standard Endpoint",
+    "criticality_level": "Low",
+    "criticality_score": 5.0
+  }
+}

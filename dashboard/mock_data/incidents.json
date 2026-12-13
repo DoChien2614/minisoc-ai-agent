@@ -1,0 +1,187 @@
+[
+  {
+    "incident_id": "INC-20261122-082252-192_168_100_50",
+    "cluster_id": 0,
+    "src_ip": "192.168.100.50",
+    "dest_ips": [
+      "10.0.0.10"
+    ],
+    "ports": [
+      0,
+      15
+    ],
+    "start_time": "2026-11-22 08:22:52",
+    "end_time": "2026-11-22 08:23:14",
+    "alert_count": 25,
+    "max_severity": 3,
+    "risk_score": 7.44,
+    "risk_label": "HIGH",
+    "risk_breakdown": {
+      "components": {
+        "S_rule": 3.0,
+        "A_criticality": 10.0,
+        "I_reputation": 10.0,
+        "F_frequency": 9.29
+      },
+      "weights": {
+        "w1": 0.35,
+        "w2": 0.25,
+        "w3": 0.25,
+        "w4": 0.15
+      },
+      "contributions": {
+        "S_rule": 1.05,
+        "A_criticality": 2.5,
+        "I_reputation": 2.5,
+        "F_frequency": 1.393
+      }
+    },
+    "signatures": [
+      "1000001",
+      "1000002"
+    ],
+    "descriptions": [
+      "Suricata: Alert - [SOC TEST] ICMP Ping from External detected",
+      "Suricata: Alert - [SOC TEST] Nmap Scan detected"
+    ],
+    "source_breakdown": {
+      "suricata": 25
+    },
+    "alert_ids": [
+      "KWLZAKIBYxzhqs2Ibu8m",
+      "KmLZAKIBYxzhqs2Ibu8m",
+      "K2LZAKIBYxzhqs2Ibu8m",
+      "LGLZAKIBYxzhqs2Ibu8m",
+      "LWLZAKIBYxzhqs2Ibu8m",
+      "LmLZAKIBYxzhqs2Ibu8m",
+      "L2LZAKIBYxzhqs2Ibu8m",
+      "MGLZAKIBYxzhqs2Ibu8m",
+      "MmLZAKIBYxzhqs2Ibu8m",
+      "MWLZAKIBYxzhqs2Ibu8m",
+      "M2LZAKIBYxzhqs2Ibu8m",
+      "NGLZAKIBYxzhqs2Ibu8m",
+      "NWLZAKIBYxzhqs2Ice-v",
+      "NmLZAKIBYxzhqs2Ice-v",
+      "N2LZAKIBYxzhqs2Ice-v",
+      "OGLZAKIBYxzhqs2Ice-v",
+      "OmLZAKIBYxzhqs2Ife9d",
+      "OWLZAKIBYxzhqs2Ife9d",
+      "O2LZAKIBYxzhqs2Ife9d",
+      "PGLZAKIBYxzhqs2Ife9d",
+      "PWLZAKIBYxzhqs2It-_7",
+      "QGLZAKIBYxzhqs2It-_8",
+      "P2LZAKIBYxzhqs2It-_7",
+      "PmLZAKIBYxzhqs2It-_7",
+      "QWLZAKIBYxzhqs2It-_8"
+    ]
+  },
+  {
+    "incident_id": "INC-20261122-082635-192_168_100_50",
+    "cluster_id": 1,
+    "src_ip": "192.168.100.50",
+    "dest_ips": [
+      "10.0.0.10"
+    ],
+    "ports": [
+      0
+    ],
+    "start_time": "2026-11-22 08:26:35",
+    "end_time": "2026-11-22 08:26:37",
+    "alert_count": 7,
+    "max_severity": 5,
+    "risk_score": 7.59,
+    "risk_label": "HIGH",
+    "risk_breakdown": {
+      "components": {
+        "S_rule": 5.0,
+        "A_criticality": 10.0,
+        "I_reputation": 10.0,
+        "F_frequency": 5.61
+      },
+      "weights": {
+        "w1": 0.35,
+        "w2": 0.25,
+        "w3": 0.25,
+        "w4": 0.15
+      },
+      "contributions": {
+        "S_rule": 1.75,
+        "A_criticality": 2.5,
+        "I_reputation": 2.5,
+        "F_frequency": 0.842
+      }
+    },
+    "signatures": [
+      "5503",
+      "5715",
+      "5760"
+    ],
+    "descriptions": [
+      "PAM: User login failed.",
+      "sshd: authentication success.",
+      "sshd: authentication failed."
+    ],
+    "source_breakdown": {
+      "wazuh": 7
+    },
+    "alert_ids": [
+      "RWLcAKIBYxzhqs2I2e-d",
+      "RmLcAKIBYxzhqs2I2e-d",
+      "R2LcAKIBYxzhqs2I2e-d",
+      "SGLcAKIBYxzhqs2I2e-d",
+      "SmLcAKIBYxzhqs2I2e-d",
+      "S2LcAKIBYxzhqs2I2e-e",
+      "TGLcAKIBYxzhqs2I2e-e"
+    ]
+  },
+  {
+    "incident_id": "INC-20261122-083231-192_168_100_50",
+    "cluster_id": 2,
+    "src_ip": "192.168.100.50",
+    "dest_ips": [
+      "10.0.0.10"
+    ],
+    "ports": [
+      8080
+    ],
+    "start_time": "2026-11-22 08:32:31",
+    "end_time": "2026-11-22 08:32:31",
+    "alert_count": 2,
+    "max_severity": 3,
+    "risk_score": 6.35,
+    "risk_label": "HIGH",
+    "risk_breakdown": {
+      "components": {
+        "S_rule": 3.0,
+        "A_criticality": 10.0,
+        "I_reputation": 10.0,
+        "F_frequency": 2.0
+      },
+      "weights": {
+        "w1": 0.35,
+        "w2": 0.25,
+        "w3": 0.25,
+        "w4": 0.15
+      },
+      "contributions": {
+        "S_rule": 1.05,
+        "A_criticality": 2.5,
+        "I_reputation": 2.5,
+        "F_frequency": 0.3
+      }
+    },
+    "signatures": [
+      "1000005"
+    ],
+    "descriptions": [
+      "Suricata: Alert - [SOC TEST] SQL Injection Detected - Admin Auth Bypass (POST)"
+    ],
+    "source_breakdown": {
+      "suricata": 2
+    },
+    "alert_ids": [
+      "UmLiAKIBYxzhqs2IMO8b",
+      "U2LiAKIBYxzhqs2IM-_-"
+    ]
+  }
+]

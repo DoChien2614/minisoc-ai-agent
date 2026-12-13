@@ -1,0 +1,1734 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini SOC · Trung tâm vận hành an ninh</title>
+<style>
+  :root {
+    color-scheme: light;
+    overscroll-behavior: none;
+    --bg: #f5f7fa;
+    --sidebar: #ffffff;
+    --surface: #ffffff;
+    --line: #dde3ea;
+    --text: #1a1f2b;
+    --muted: #5b6676;
+    --teal: #0f766e;
+    --teal-bg: #e6f4f1;
+    --amber: #9a5b00;
+    --red: #b42335;
+    --purple: #5b3fbf;
+    --nav-width: 250px;
+    --header-height: 76px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 'Segoe UI', system-ui, sans-serif; caret-color: transparent; }
+  input, textarea, [contenteditable]:read-write { caret-color: auto; }
+  button, input, select { font: inherit; }
+  button, a, select { -webkit-tap-highlight-color: transparent; }
+  button, select { cursor: pointer; }
+  a { color: inherit; text-decoration: none; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--teal); outline-offset: 3px;
+  }
+  [hidden] { display: none !important; }
+  h1, h2, p { margin: 0; }
+  h1 { font-size: clamp(27px, 3vw, 36px); line-height: 1.16; letter-spacing: -.035em; }
+  h2 { font-size: 18px; letter-spacing: -.01em; }
+  .muted { color: var(--muted); }
+  .mono { font-family: 'Cascadia Code', Consolas, monospace; font-variant-numeric: tabular-nums; }
+  .caption { font-size: 13px; color: var(--muted); }
+  .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .symbol { display: inline-grid; place-items: center; font-family: 'Segoe UI Symbol', sans-serif; font-weight: 400; font-size: 20px; line-height: 1; }
+  .sidebar {
+    width: var(--nav-width); position: fixed; inset: 0 auto 0 0; z-index: 4; overflow: auto;
+    background: var(--sidebar); border-right: 1px solid var(--line); display: flex; flex-direction: column;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; padding: 8px 22px; min-height: var(--header-height); border-bottom: 1px solid var(--line); }
+  .brand-logo {
+    display: grid; place-items: center; flex: none;
+    width: 42px; height: 42px; border-radius: 10px;
+    border: 1px solid #b7e0d8; background: linear-gradient(145deg, #e6f4f1, #d4ece7);
+  }
+  .brand-logo::before {
+    content: ''; width: 28px; height: 28px; border-radius: 50%;
+    background:
+      radial-gradient(circle at 68% 32%, #0f766e 0 1.6px, transparent 2.2px),
+      radial-gradient(circle, #14917f 0 1.1px, transparent 1.8px),
+      radial-gradient(circle, transparent 6px, #0f766e 6.5px 7.4px, transparent 8px 11.8px, #0f766e 12.3px 13.2px, transparent 13.8px),
+      conic-gradient(from 0deg, transparent, #0f766e44 45deg, #14917f 46deg 49deg, transparent 50deg);
+  }
+  .brand strong { display: block; font-size: 18px; font-weight: 700; line-height: 1.2; letter-spacing: .01em; }
+  .brand .caption { display: block; margin-top: 3px; font-size: 12px; line-height: 1.25; }
+  .side-section { padding: 24px 15px 0; }
+  .side-section > .eyebrow { margin: 0 11px 10px; }
+  nav { display: grid; gap: 5px; }
+  .nav-link { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border: 1px solid transparent; border-radius: 10px; color: #3b4656; font-weight: 600; }
+  .nav-link:hover { background: #eef1f5; color: var(--text); }
+  .nav-link[aria-current="page"] { background: #e6f4f1; border-color: #b7e0d8; color: var(--teal); }
+  .nav-icon { position: relative; flex: none; width: 28px; height: 28px; color: #6b7686; }
+  .nav-link[aria-current="page"] .nav-icon { color: inherit; }
+  .nav-icon::before, .nav-icon::after { content: ''; position: absolute; box-sizing: border-box; }
+  .nav-icon-overview::before {
+    top: 7px; left: 7px; width: 6px; height: 6px; border-radius: 1.5px; background: currentColor;
+    box-shadow: 8px 0 currentColor, 0 8px currentColor, 8px 8px currentColor;
+  }
+  .nav-icon-incidents::before { inset: 6px 7px; border: 1.5px solid currentColor; border-radius: 3px; }
+  .nav-icon-incidents::after { top: 10px; left: 11px; width: 6px; height: 1.5px; border-radius: 1px; background: currentColor; box-shadow: 0 3.5px currentColor, 0 7px currentColor; }
+  .nav-icon-investigation::before { top: 6px; left: 6px; width: 12px; height: 12px; border: 1.5px solid currentColor; border-radius: 50%; }
+  .nav-icon-investigation::after { top: 16px; left: 16px; width: 7px; height: 1.5px; border-radius: 1px; background: currentColor; transform: rotate(45deg); transform-origin: left center; }
+  .nav-icon-approval::before { inset: 6px; border: 1.5px solid currentColor; border-radius: 50%; }
+  .nav-icon-approval::after { top: 11px; left: 10px; width: 8px; height: 4.5px; border: solid currentColor; border-width: 0 0 1.5px 1.5px; transform: rotate(-45deg); }
+  .nav-count { margin-left: auto; font: 700 12px/1.65 'Segoe UI', sans-serif; border-radius: 6px; padding: 0 6px; background: #fff4e0; color: var(--amber); }
+  .sources { margin: 22px 15px 0; padding: 19px 11px 12px; border-top: 1px solid var(--line); }
+  .sources ul { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 12px; }
+  .sources li { display: flex; align-items: center; gap: 9px; font-size: 13px; }
+  .sources li .caption { margin-left: auto; font-size: 11px; }
+  .dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: currentColor; display: inline-block; }
+  .sources .dot { color: var(--teal); }
+  .sidebar-footer { padding: 16px 25px; border-top: 1px solid var(--line); margin-top: auto; }
+  .shell { min-height: 100vh; margin-left: var(--nav-width); }
+  .topbar { min-height: var(--header-height); display: flex; gap: 16px; align-items: center; justify-content: space-between; padding: 12px 32px; border-bottom: 1px solid var(--line); background: #ffffff; }
+  .topbar-title { display: block; font-size: 19px; line-height: 1.25; letter-spacing: normal; }
+  .topbar-meta, .profile { display: flex; align-items: center; gap: 11px; }
+  .topbar-meta { gap: 20px; }
+  .profile { border-left: 1px solid #dde3ea; padding-left: 19px; }
+  .profile .caption { display: block; font-size: 11px; }
+  .avatar { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 12px; font-weight: 800; color: #ffffff; background: #0f766e; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid transparent; border-radius: 7px; padding: 3px 8px; font-size: 12px; font-weight: 650; white-space: nowrap; }
+  .teal { color: var(--teal); background: var(--teal-bg); border-color: #b7e0d8; }
+  .amber { color: var(--amber); background: #fff4e0; border-color: #f2d29b; }
+  .red { color: var(--red); background: #fde8eb; border-color: #f4b9c2; }
+  .purple { color: var(--purple); background: #efebfd; border-color: #d3c9f7; }
+  .neutral { color: #3b4656; background: #eef1f5; border-color: #d5dbe3; }
+  main { padding: 27px 32px 34px; min-height: calc(100vh - var(--header-height)); background: var(--bg); }
+  .page { width: min(100%, 1580px); margin: auto; }
+  .page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .page-head p { color: var(--muted); }
+  .actions, .filters { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+  .btn, select, input { border: 1px solid #cbd3dd; border-radius: 9px; padding: 8px 12px; background: #ffffff; color: var(--text); min-height: 40px; }
+  .btn { display: inline-flex; justify-content: center; align-items: center; gap: 8px; font-size: 13px; font-weight: 650; }
+  .btn:hover { background: #eef1f5; }
+  .btn.primary { background: #0f766e; color: #ffffff; border-color: #0f766e; box-shadow: 0 2px 12px #0f766e22; }
+  .btn.primary:hover { background: #115e59; }
+  .menu-toggle { display: none; }
+  .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+  .panel, .stat { border: 1px solid var(--line); border-radius: 15px; background: var(--surface); min-width: 0; }
+  .stat { display: block; padding: 15px 17px 16px; background: var(--surface); }
+  a.stat:hover { border-color: #8fcfc4; }
+  .stat-head { display: flex; justify-content: space-between; align-items: center; gap: 7px; color: #3b4656; font-weight: 600; font-size: 14px; }
+  .tile-icon { width: 31px; height: 31px; border-radius: 9px; border-width: 1px; border-style: solid; font-size: 17px; flex: none; }
+  .stat-value { display: block; font-size: 32px; font-weight: 750; letter-spacing: -.035em; line-height: 1.24; margin: 3px 0; font-variant-numeric: tabular-nums; }
+  .analytics { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(280px, 1fr); gap: 14px; margin-bottom: 16px; }
+  .panel-head { padding: 16px 17px 12px; display: flex; align-items: start; justify-content: space-between; gap: 10px; }
+  .panel-head p { margin-top: 2px; }
+  .chart-wrap { height: 205px; margin: 4px 15px 0; position: relative; }
+  canvas { display: block; width: 100%; height: 100%; }
+  .chart-tip { position: absolute; z-index: 1; background: #ffffff; border: 1px solid #cbd3dd; padding: 5px 8px; border-radius: 6px; pointer-events: none; font-size: 12px; white-space: nowrap; }
+  .legend { display: flex; gap: 15px; flex-wrap: wrap; padding: 6px 18px 13px; color: var(--muted); font-size: 12px; }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .legend i { display: inline-block; width: 16px; border-top: 2px solid var(--teal); }
+  .legend .threshold { border-color: var(--amber); border-top-style: dashed; }
+  .ip-list { list-style: none; margin: 0; padding: 0 17px 12px; display: grid; gap: 4px; }
+  .ip-list a { display: grid; grid-template-columns: 29px 1fr auto; gap: 1px 8px; align-items: center; border-radius: 8px; padding: 5px 4px; }
+  .ip-list a:hover { background: #eef1f5; }
+  .ip-list .rank { color: #6b7686; font-size: 12px; }
+  .ip-list li:first-child .rank, .ip-list li:first-child .ip-count { color: var(--teal); }
+  .ip-count, .ip-list code { font-size: 13px; }
+  .ip-bar { grid-column: 2 / 4; height: 4px; background: #e3e8ee; overflow: hidden; border-radius: 5px; margin-top: 4px; }
+  .ip-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #5eb8ab, #0f766e); }
+  .table-scroll { overflow-x: auto; }
+  .alert-scroll { max-height: 290px; overflow: auto; border-radius: 0 0 14px 14px; }
+  .alert-scroll:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+  .alert-scroll th { position: sticky; top: 0; z-index: 1; }
+  .alert-code { display: inline-flex; align-items: center; gap: 6px; }
+  .btn.alert-toggle { position: relative; width: 24px; min-height: 24px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--muted); }
+  .alert-toggle::before, .alert-toggle::after { position: absolute; display: grid; place-items: center; width: 12px; height: 12px; font: 12px/1 'Segoe UI Symbol', sans-serif; -webkit-text-stroke: 0.35px currentColor; }
+  .alert-toggle::before { content: '\2197' / ''; top: 3px; right: 3px; }
+  .alert-toggle::after { content: '\2199' / ''; bottom: 3px; left: 3px; }
+  .btn.alert-toggle:hover { background: #eef1f5; color: var(--text); }
+  .btn.alert-toggle[aria-expanded="true"] { color: var(--teal); }
+  .alert-toggle[aria-expanded="true"]::before { content: '\2199' / ''; }
+  .alert-toggle[aria-expanded="true"]::after { content: '\2197' / ''; }
+  table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+  .alert-scroll table { border-collapse: separate; border-spacing: 0; }
+  th { background: #f1f4f7; color: #4a5565; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .055em; }
+  th, td { padding: 10px 15px; white-space: nowrap; border-top: 1px solid var(--line); }
+  td:first-child, th:first-child { padding-left: 17px; }
+  th.sortable-heading { padding: 0; }
+  .column-sort { display: flex; gap: 7px; align-items: center; width: 100%; min-height: 36px; padding: 8px 15px; border: 0; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; }
+  .sortable-heading:first-child .column-sort { padding-left: 17px; }
+  .column-sort:hover, th[aria-sort] .column-sort { color: var(--teal); }
+  .column-sort:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+  tbody tr:hover { background: #f5f8fa; }
+  .incident-link { font-weight: 700; font-size: 14px; }
+  .incident-link:hover { color: var(--teal); text-decoration: underline; }
+  .incident-id { margin-top: 1px; display: block; font-size: 11px; }
+  .risk { min-width: 35px; justify-content: center; font-variant-numeric: tabular-nums; }
+  .table-foot { border-top: 1px solid var(--line); padding: 10px 17px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .pager { display: flex; gap: 8px; align-items: center; }
+  .pager .btn { min-height: 30px; padding: 3px 9px; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .filters { padding: 13px 17px; border-bottom: 1px solid var(--line); }
+  .filters input { flex: 1 1 220px; max-width: 390px; }
+  .filters .actions { margin-inline-start: auto; justify-content: end; min-width: 0; }
+  .filters select { font-size: 13px; }
+  .filters + .table-scroll thead th { border-top: 0; }
+  .shell:has(.incident-list-panel),
+  .incident-list-panel,
+  .incident-list-panel > #incident-results { display: flex; flex-direction: column; }
+  main:has(.incident-list-panel) { display: flex; flex: 1; min-height: 0; padding-bottom: 18px; }
+  .page:has(.incident-list-panel) { display: flex; margin-block: 0; }
+  .page:has(.incident-list-panel) > section { display: flex; width: 100%; min-width: 0; }
+  .incident-list-panel { width: 100%; overflow: clip; container-type: inline-size; }
+  /* Trang Quản lý sự cố có thêm phần đầu trang (mô tả, khoảng thời gian, Làm mới) -> xếp dọc, bảng chiếm phần còn lại */
+  .page:has(.incident-list-panel) > section { flex-direction: column; }
+  .page:has(.incident-list-panel) > section > .incident-list-panel { flex: 1; }
+  @container (max-width: 1100px) {
+    .incident-list-panel .column-sort, .incident-list-panel td { padding-inline: 9px; }
+    .incident-list-panel .sortable-heading:first-child .column-sort, .incident-list-panel td:first-child { padding-inline-start: 12px; }
+    .incident-list-panel .column-sort { gap: 5px; }
+  }
+  .incident-list-panel > #incident-results { flex: 1; }
+  .incident-list-panel .table-foot { margin-top: auto; }
+  .incident-list-panel .full-page > .table-scroll { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr); }
+  .empty { text-align: center; padding: 24px 16px; color: var(--muted); }
+  .section-gap { margin-top: 16px; }
+  .detail-summary { padding: 18px; }
+  .detail-title { display: flex; justify-content: space-between; gap: 10px; align-items: start; margin-bottom: 14px; }
+  .detail-title .mono { color: var(--teal); font-size: 12px; }
+  .detail-title h2 { margin-top: 4px; font-size: 21px; }
+  .detail-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; margin: 0; }
+  .detail-meta div { background: #f5f7fa; border-radius: 9px; padding: 10px 12px; }
+  .detail-meta dt { color: var(--muted); font-size: 12px; }
+  .detail-meta dd { margin: 3px 0 0; font-weight: 650; }
+  .tabs { display: flex; gap: 6px; padding: 0 13px; border-bottom: 1px solid var(--line); overflow: auto; }
+  .tab { padding: 12px 10px; background: transparent; color: var(--muted); border: 0; border-bottom: 2px solid transparent; white-space: nowrap; }
+  .tab[aria-pressed="true"] { color: var(--teal); border-bottom-color: var(--teal); }
+  .tab-content { padding: 17px; }
+  .detail-list { margin: 0; padding-left: 20px; }
+  .detail-list li + li { margin-top: 9px; }
+  .detail-list li::marker { color: var(--teal); }
+  .investigation-counts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .investigation-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr)); gap: 16px; }
+  .investigation-steps .panel { padding: 17px; }
+  .investigation-steps h3 { margin-bottom: 10px; }
+  .investigation-steps p + ul { margin-top: 10px; }
+  .investigation-action { margin-top: 14px; padding: 12px; background: #f5f7fa; border-left: 3px solid var(--teal); border-radius: 6px; }
+  .investigation-action p { margin-top: 4px; }
+  .response-list { list-style: none; margin: 0; padding: 0; }
+  .response-list li { border-top: 1px solid var(--line); padding: 15px 17px; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .response-list p { margin-top: 4px; }
+  .decision-note { overflow-wrap: anywhere; white-space: pre-wrap; }
+  .block-table td, .block-table th { padding: 9px 12px; vertical-align: middle; }
+  .block-table td .caption { display: block; margin-top: 2px; }
+  .block-state { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin: 4px 0 0; min-width: 0; }
+  .block-state .chip { white-space: normal; max-width: 100%; }
+  .btn.danger { color: var(--red); border-color: #f4b9c2; }
+  .proposal-detail { padding: 18px; }
+  .proposal-detail .actions { margin-top: 16px; }
+  .proposal-evidence { margin-top: 16px; }
+  .decision-field { display: grid; gap: 6px; margin-bottom: 16px; }
+  .decision-field textarea { width: 100%; min-height: 88px; resize: vertical; border: 1px solid #cbd3dd; border-radius: 9px; background: #ffffff; color: var(--text); font: inherit; padding: 8px 12px; }
+  .decision-field textarea:focus-visible { outline: 2px solid var(--teal); }
+  dialog { color: var(--text); background: var(--surface); border: 1px solid #cbd3dd; border-radius: 15px; padding: 21px; width: min(420px, calc(100% - 28px)); }
+  dialog::backdrop { background: #1a1f2b66; }
+  .alert-drawer { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(430px, 100%); max-width: 100%; height: 100%; max-height: 100%; padding: 0; border-width: 0 0 0 1px; border-radius: 0; box-shadow: -12px 0 36px #1a1f2b26; overflow: hidden; }
+  :root:has(.alert-drawer[open]) { overflow: hidden; }
+  :root:has(.alert-drawer[open][data-reserve-scrollbar]) { scrollbar-gutter: stable; }
+  .alert-drawer[open] { display: flex; flex-direction: column; }
+  .alert-drawer::backdrop { background: #1a1f2b33; }
+  .alert-drawer-head { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+  .alert-drawer-close { min-width: 36px; min-height: 36px; padding: 0; font-size: 21px; line-height: 1; }
+  .alert-fields { margin: 0; padding: 0 20px; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: none; }
+  .alert-fields > div { padding: 13px 0; border-bottom: 1px solid var(--line); }
+  .alert-fields > div:last-child { border-bottom: 0; }
+  .alert-fields dt { color: var(--muted); font-size: 12px; }
+  .alert-fields dd { margin: 3px 0 0; overflow-wrap: anywhere; }
+  .alert-raw-log { margin: 6px 0 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #f5f7fa; font-size: 12px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  dialog p { margin: 10px 0 16px; color: var(--muted); }
+  dialog .actions { justify-content: end; }
+  .range-dialog { width: min(540px, calc(100% - 28px)); }
+  .range-dialog .range-hint { margin: 4px 0 14px; }
+  .range-quick { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .range-quick [aria-pressed="true"] { color: var(--teal); border-color: #8fcfc4; background: var(--teal-bg); }
+  .range-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 12px; }
+  .range-fields label { display: grid; gap: 6px; color: #3b4656; font-size: 13px; font-weight: 650; }
+  .range-fields input { width: 100%; min-width: 0; font-size: 14px; }
+  .range-fields input[aria-invalid="true"] { border-color: var(--red); }
+  .range-dialog .range-error { margin: 10px 0 0; color: var(--red); }
+  .range-dialog .actions { margin-top: 16px; }
+  .range-trigger { max-width: 100%; text-align: left; }
+  .chart-empty { position: absolute; inset: 0; display: grid; place-items: center; padding: 12px; color: var(--muted); text-align: center; }
+  .toast { position: fixed; z-index: 5; right: 20px; bottom: 20px; border: 1px solid #b7e0d8; background: #e6f4f1; color: #0b4f49; border-radius: 10px; padding: 10px 14px; box-shadow: 0 6px 22px #1a1f2b26; }
+  .skip { position: fixed; z-index: 8; top: 8px; left: 8px; transform: translateY(-160%); }
+  .skip:focus { transform: none; }
+  .menu-overlay { display: none; }
+  .login-screen {
+    display: grid; place-items: center; min-height: 100dvh; padding: 22px;
+    background: radial-gradient(ellipse at 23% 15%, #e3f2ef, transparent 48%), var(--bg);
+  }
+  .login-panel {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.13fr);
+    width: min(100%, 840px); border: 1px solid #dde3ea; border-radius: 20px;
+    background: var(--surface); box-shadow: 0 22px 65px #1a1f2b1f;
+  }
+  .login-brand {
+    display: flex; flex-direction: column; justify-content: space-between; gap: 26px;
+    padding: 32px; border-right: 1px solid #dde3ea; border-radius: 19px 0 0 19px;
+    background: radial-gradient(ellipse at 0% 100%, #d4ece7, transparent 85%),
+      repeating-linear-gradient(0deg, transparent 0 27px, #0f766e10 27px 28px),
+      repeating-linear-gradient(90deg, transparent 0 27px, #0f766e10 27px 28px), #f5faf9;
+  }
+  .login-brand .brand { padding: 0; min-height: 0; border-bottom: 0; }
+  .login-brand-title { font-size: clamp(25px, 3.2vw, 40px); line-height: 1.12; letter-spacing: -.04em; }
+  .login-brand .eyebrow { color: var(--teal); }
+  .login-fields { display: grid; gap: 17px; padding: clamp(24px, 4vw, 40px); min-width: 0; }
+  .login-fields h1 { font-size: 29px; }
+  .login-field { display: grid; gap: 6px; }
+  .login-field label { color: #3b4656; font-size: 13px; font-weight: 650; }
+  .login-field input { width: 100%; min-width: 0; min-height: 43px; }
+  .login-field input[aria-invalid="true"] { border-color: var(--red); }
+  .password-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .login-error { margin-top: -6px; padding: 8px 10px; border: 1px solid #f4b9c2; border-radius: 8px; color: var(--red); background: #fde8eb; font-size: 13px; }
+  .login-submit { min-height: 44px; }
+  .demo-box { display: grid; gap: 4px; padding: 12px 13px; border: 1px solid #dde3ea; border-radius: 9px; background: #f5f7fa; }
+  .demo-box strong { font-size: 13px; }
+  .demo-box code { color: var(--teal); }
+  .logout { white-space: nowrap; }
+  @media (max-width: 1100px) { :root { --nav-width: 222px; } main, .topbar { padding-left: 20px; padding-right: 20px; } }
+  @media (max-width: 940px) {
+    .analytics { grid-template-columns: minmax(0, 1fr); }
+    .sidebar { visibility: hidden; transform: translateX(-100%); transition: transform .2s; }
+    .sidebar.open { visibility: visible; transform: translateX(0); }
+    .menu-overlay:not([hidden]) { display: block; position: fixed; z-index: 3; inset: 0; background: #1a1f2b66; border: 0; }
+    .shell { margin-left: 0; }
+    .menu-toggle { display: inline-flex; }
+    .topbar { justify-content: start; }
+    .topbar-meta { margin-left: auto; }
+  }
+  @media (max-width: 660px) {
+    :root { --header-height: 62px; }
+    .page-head { align-items: start; flex-direction: column; }
+    .filters.incident-toolbar input { flex-basis: 100%; max-width: 100%; }
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .stat { padding: 12px; }
+    .stat-head { font-size: 12px; }
+    .stat-value { font-size: 27px; }
+    .profile, .topbar-meta > .chip { display: none; }
+    .topbar { padding-block: 10px; gap: 9px; }
+    .login-screen { padding: 14px; }
+    .login-panel { grid-template-columns: minmax(0, 1fr); }
+    .login-brand { gap: 16px; padding: 21px 24px; border-right: 0; border-bottom: 1px solid #dde3ea; border-radius: 19px 19px 0 0; }
+    .login-brand-title { display: none; }
+    main, .topbar { padding-left: 12px; padding-right: 12px; }
+    .topbar-title { font-size: 15px; }
+    .topbar-title + .caption { display: none; }
+    .detail-title { flex-direction: column; }
+  }
+  @media (prefers-reduced-motion: reduce) { .sidebar { transition: none; } }
+  /* ---- Bổ sung cho dữ liệu thật của Mini-SOC ---- */
+  /* Streamlit đặt scrolling="no" cho iframe component -> tự cuộn trong vùng riêng */
+  html, body { height: 100%; overflow: hidden; }
+  #dashboard-screen { position: fixed; inset: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .login-screen { height: 100dvh; overflow-y: auto; }
+  .live { color: var(--purple); background: #efebfd; border-color: #d3c9f7; }
+  .sources li .caption { text-align: right; overflow-wrap: anywhere; }
+  .banner { display: flex; gap: 10px; align-items: start; padding: 11px 14px; border-radius: 10px; margin-bottom: 14px; border: 1px solid #f2d29b; background: #fff4e0; color: var(--amber); }
+  .banner.error { border-color: #f4b9c2; background: #fde8eb; color: var(--red); }
+  .banner p { margin: 0; }
+  .analytics.even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .funnel { list-style: none; margin: 0; padding: 0 17px 16px; display: grid; gap: 10px; }
+  .funnel li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; font-size: 13px; }
+  .funnel .ip-bar { grid-column: 1 / 3; margin-top: 0; height: 6px; }
+  .level-table td, .level-table th { padding: 8px 17px; }
+  .breakdown { display: grid; gap: 12px; padding: 0 17px 17px; }
+  .breakdown-row { display: grid; grid-template-columns: 150px minmax(0, 1fr) 150px; gap: 12px; align-items: center; font-size: 13px; }
+  .breakdown-row .ip-bar { grid-column: auto; margin: 0; height: 8px; }
+  .breakdown-total { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 12px; font-weight: 700; }
+  .formula { padding: 0 17px 12px; }
+  .report-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px; }
+  .report-grid .panel { padding: 17px; }
+  .report-grid h3 { margin-bottom: 8px; }
+  .kv { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 8px 12px; margin: 0; font-size: 14px; }
+  .kv dt { color: var(--muted); font-size: 13px; }
+  .kv dd { margin: 0; overflow-wrap: anywhere; }
+  .trace { display: grid; gap: 14px; }
+  .trace-step { padding: 17px; }
+  .trace-step h3 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .tool-call { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-left: 3px solid var(--purple); border-radius: 8px; background: #fafbfc; }
+  .tool-call > p { margin: 0 0 8px; }
+  .tool-call table { font-size: 12px; }
+  .tool-call td, .tool-call th { padding: 6px 10px; }
+  .tool-call .table-scroll { max-height: 260px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; margin-top: 8px; }
+  details { margin-top: 8px; }
+  summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+  pre.obs { max-height: 320px; overflow: auto; }
+  .md { overflow-wrap: anywhere; }
+  .md h4 { margin: 14px 0 6px; font-size: 15px; color: var(--teal); }
+  .md h4:first-child { margin-top: 0; }
+  .md p { margin: 6px 0; }
+  .md ul, .md ol { margin: 6px 0; padding-left: 22px; }
+  .md li + li { margin-top: 4px; }
+  .md code, .kv code, .detail-list code, .tool-call code { font-family: 'Cascadia Code', Consolas, monospace; font-size: 12.5px; background: #eef1f5; padding: 1px 5px; border-radius: 4px; }
+  .cmd { display: block; margin-top: 6px; padding: 9px 12px; border-radius: 8px; background: #f5f7fa; border: 1px solid var(--line); font-family: 'Cascadia Code', Consolas, monospace; font-size: 12.5px; overflow-wrap: anywhere; }
+  .up { color: var(--red); font-weight: 700; }
+  .legend .bars { border: 0; width: 10px; height: 10px; background: #bfe3dd; border-radius: 2px; }
+  .legend .hi { border-color: var(--amber); border-top-style: dashed; }
+  .legend .crit { border-color: var(--red); border-top-style: dashed; }
+  @media (max-width: 940px) { .analytics.even { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 660px) {
+    .breakdown-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .kv { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .kv dd { margin-bottom: 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="login-screen" id="login-screen">
+  <div class="login-panel">
+    <div class="login-brand">
+      <div class="brand">
+        <span class="brand-logo" aria-hidden="true"></span>
+        <span><strong>Mini SOC</strong><span class="caption">AI Agent · Alert Triage</span></span>
+      </div>
+      <div>
+        <p class="eyebrow" id="login-eyebrow">Giai đoạn 5 · Dashboard</p>
+        <p class="login-brand-title">Trung tâm vận hành an ninh</p>
+      </div>
+    </div>
+    <form class="login-fields" id="login-form" method="post" aria-labelledby="login-title">
+      <div><h1 id="login-title">Đăng nhập</h1><p class="caption" id="login-hint"></p></div>
+      <div class="login-field">
+        <label for="login-username">Tên đăng nhập</label>
+        <input id="login-username" name="username" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" required>
+      </div>
+      <div class="login-field">
+        <label for="login-password">Mật khẩu</label>
+        <div class="password-row">
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+          <button class="btn" type="button" id="toggle-password" aria-controls="login-password" aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
+        </div>
+      </div>
+      <p class="login-error" id="login-error" role="alert" hidden></p>
+      <button class="btn primary login-submit" type="submit">Đăng nhập <span aria-hidden="true">→</span></button>
+      <div class="demo-box caption" id="demo-box" hidden>
+        <strong>Tài khoản chế độ mô phỏng</strong>
+        <p>Tên đăng nhập <code id="demo-username"></code></p>
+        <p>Mật khẩu <code id="demo-password"></code></p>
+      </div>
+      <noscript><p class="caption">Bật JavaScript để đăng nhập.</p></noscript>
+    </form>
+  </div>
+</div>
+<div id="dashboard-screen" hidden>
+<a class="btn skip" href="#content">Đến nội dung chính</a>
+<button id="menu-overlay" class="menu-overlay" type="button" aria-label="Đóng menu" hidden></button>
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="#tong-quan">
+    <span class="brand-logo" aria-hidden="true"></span>
+    <span><strong>Mini SOC</strong><span class="caption">AI Agent · Alert Triage</span></span>
+  </a>
+  <div class="side-section">
+    <p class="eyebrow">Không gian vận hành</p>
+    <nav aria-label="Điều hướng chính">
+      <a class="nav-link" href="#tong-quan" data-route="tong-quan">
+        <span class="nav-icon nav-icon-overview" aria-hidden="true"></span>Tổng quan
+      </a>
+      <a class="nav-link" href="#su-co" data-route="su-co">
+        <span class="nav-icon nav-icon-incidents" aria-hidden="true"></span>Quản lý sự cố
+      </a>
+      <a class="nav-link" href="#dieu-tra" data-route="dieu-tra">
+        <span class="nav-icon nav-icon-investigation" aria-hidden="true"></span>Điều tra tự động
+      </a>
+      <a class="nav-link" href="#phe-duyet" data-route="phe-duyet">
+        <span class="nav-icon nav-icon-approval" aria-hidden="true"></span>Phê duyệt<span id="nav-count" class="nav-count"></span>
+      </a>
+    </nav>
+  </div>
+  <section class="sources" aria-label="Trạng thái dữ liệu">
+    <p class="eyebrow">Trạng thái dữ liệu</p>
+    <ul id="data-status"></ul>
+  </section>
+  <div class="sidebar-footer caption">Giai đoạn 5 · Phiên bản 2026.12.08 · UTC+7</div>
+</aside>
+<div class="shell">
+  <header class="topbar">
+    <button class="btn menu-toggle" id="menu-toggle" type="button" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><span class="symbol" aria-hidden="true">☰</span></button>
+    <div><h1 class="topbar-title" id="view-title">Dashboard</h1><span class="caption">Trung tâm vận hành an ninh</span></div>
+    <div class="topbar-meta">
+      <span id="mode-chip"></span>
+      <div class="profile"><span class="avatar" aria-hidden="true">SO</span><div><strong>SOC Analyst</strong><span class="caption" id="profile-username"></span></div></div>
+      <button class="btn logout" id="logout" type="button">Đăng xuất</button>
+    </div>
+  </header>
+  <main id="content" tabindex="-1" aria-labelledby="view-title"><div class="page" id="view"></div></main>
+</div>
+</div>
+<dialog class="range-dialog" id="range-dialog" aria-labelledby="range-title" aria-describedby="range-hint">
+  <form id="range-form" method="dialog">
+    <h2 id="range-title">Chọn khoảng thời gian</h2>
+    <p class="caption range-hint" id="range-hint">Múi giờ UTC+7. Các mốc chọn nhanh tính đến thời điểm mới nhất của dữ liệu.</p>
+    <div class="range-quick" role="group" aria-label="Khoảng thời gian chọn nhanh">
+      <button class="btn" type="button" data-preset="all" aria-pressed="false">Toàn bộ dữ liệu</button>
+      <button class="btn" type="button" data-preset="1h" aria-pressed="false">1 giờ qua</button>
+      <button class="btn" type="button" data-preset="24h" aria-pressed="false">24 giờ qua</button>
+      <button class="btn" type="button" data-preset="7d" aria-pressed="false">7 ngày qua</button>
+    </div>
+    <div class="range-fields">
+      <label>Từ ngày và giờ <input id="range-start" type="datetime-local" step="1" required></label>
+      <label>Đến ngày và giờ <input id="range-end" type="datetime-local" step="1" required></label>
+    </div>
+    <p class="caption range-error" id="range-error" role="alert" hidden></p>
+    <div class="actions"><button class="btn" id="range-cancel" type="button">Hủy</button><button class="btn primary" type="submit">Áp dụng</button></div>
+  </form>
+</dialog>
+<dialog id="confirmation" aria-labelledby="confirmation-title" aria-describedby="confirmation-message">
+  <form id="decision-form">
+    <h2 id="confirmation-title">Xác nhận quyết định</h2>
+    <p id="confirmation-message"></p>
+    <label class="decision-field"><span id="decision-note-label"></span><textarea id="decision-note" rows="3" maxlength="500"></textarea></label>
+    <div class="actions"><button class="btn" id="decision-cancel" type="button" autofocus>Hủy</button><button class="btn primary" id="decision-confirm" type="submit">Xác nhận</button></div>
+  </form>
+</dialog>
+<dialog class="alert-drawer" id="alert-drawer" aria-labelledby="alert-drawer-title">
+  <div class="alert-drawer-head">
+    <h2 id="alert-drawer-title">Chi tiết cảnh báo</h2>
+    <button class="btn alert-drawer-close" type="button" id="alert-drawer-close" aria-label="Đóng chi tiết cảnh báo" autofocus>×</button>
+  </div>
+  <dl class="alert-fields" id="alert-drawer-fields"></dl>
+</dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+'use strict';
+/* =====================================================================
+ * MINI-SOC DASHBOARD - giao diện chạy bên trong Streamlit Custom Component.
+ * Python (app.py) đọc file dữ liệu, kiểm tra đăng nhập, ghi quyết định phê duyệt;
+ * file này chỉ hiển thị và gửi "hành động" (login/logout/refresh/decide) về Python
+ * qua giao thức postMessage chuẩn của Streamlit (không cần npm/build).
+ * ===================================================================== */
+let MODE = 'mock';
+// Streamlit đặt scrolling="no" cho khung component -> trang cuộn trong vùng #dashboard-screen
+const scroller = () => document.querySelector('#dashboard-screen');
+const GATEWAY = '10.0.0.1';
+const AUTO_REFRESH_SEC = 15;
+let HEALTH = {};
+let BLOCKS = { items: [], history: [], gateway_ok: true, simulated: true };
+let lastBlocksKey = '';
+const unseen = { count: 0 };
+
+const minute = 60_000, hour = 60 * minute, day = 24 * hour;
+const zoneOffset = 7 * hour;
+const zone = 'Asia/Ho_Chi_Minh';
+const formatNumber = new Intl.NumberFormat('vi-VN');
+const formatPercent = new Intl.NumberFormat('vi-VN', { style: 'percent', maximumFractionDigits: 1 });
+const formatTime = new Intl.DateTimeFormat('vi-VN', { timeZone: zone, hour: '2-digit', minute: '2-digit' });
+const formatSec = new Intl.DateTimeFormat('vi-VN', { timeZone: zone, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const formatDate = new Intl.DateTimeFormat('en-GB', { timeZone: zone, day: '2-digit', month: '2-digit' });
+const formatFullDate = new Intl.DateTimeFormat('en-GB', { timeZone: zone, day: '2-digit', month: '2-digit', year: 'numeric' });
+
+const LEVELS = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
+const levelTone = { CRITICAL: 'red', HIGH: 'amber', MEDIUM: 'purple', LOW: 'neutral' };
+const levelVi = { CRITICAL: 'Nghiêm trọng', HIGH: 'Cao', MEDIUM: 'Trung bình', LOW: 'Thấp' };
+const componentLabels = {
+  S_rule: ['S_rule', 'Mức nghiêm trọng của rule', 'w1'],
+  A_criticality: ['A_criticality', 'Mức trọng yếu tài sản', 'w2'],
+  I_reputation: ['I_reputation', 'Danh tiếng IP (Threat Intel)', 'w3'],
+  F_frequency: ['F_frequency', 'Tần suất (2·log₂N)', 'w4']
+};
+const toolLabels = {
+  check_asset: 'Tra cứu tài sản',
+  check_abuseipdb: 'Tra cứu Threat Intel (AbuseIPDB)',
+  query_rsyslog: 'Truy vấn log máy chủ (Rsyslog + Wazuh)',
+  query_suricata: 'Truy vấn cảnh báo mạng (Suricata)'
+};
+
+/* ---------- Tiện ích ---------- */
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const num = value => formatNumber.format(value ?? 0);
+const fmt1 = value => Number.isFinite(Number(value)) ? Number(value).toFixed(2).replace(/\.?0+$/, '') : '–';
+const chip = (text, tone) => `<span class="chip ${tone}">${text}</span>`;
+const levelChip = (level, prefix = '') => level ? chip(`${prefix}${esc(level)}`, levelTone[level] ?? 'neutral') : chip('Chưa có', 'neutral');
+const riskBadge = item => chip(`${fmt1(item.risk_score)} · ${esc(item.risk_label)}`, `risk ${levelTone[item.risk_label] ?? 'neutral'}`);
+const levelIndex = level => LEVELS.indexOf(level);
+const sourceChip = src => chip(src === 'suricata' ? 'Suricata' : src === 'wazuh' ? 'Wazuh' : esc(src), src === 'wazuh' ? 'purple' : 'teal');
+const whenSec = t => Number.isFinite(t) ? `${formatFullDate.format(t)} · ${formatSec.format(t)}` : '–';
+const timeTag = t => Number.isFinite(t) ? `<time datetime="${new Date(t).toISOString()}">${whenSec(t)}</time>` : '–';
+
+function parseTime(value) {
+  if (!value) return NaN;
+  let text = String(value).trim();
+  if (/^\d{4}-\d\d-\d\d[ T]\d\d:\d\d(:\d\d(\.\d+)?)?$/.test(text)) text = `${text.replace(' ', 'T')}+07:00`; // giờ VN không kèm múi giờ
+  text = text.replace(/([+-]\d\d)(\d\d)$/, '$1:$2'); // +0700 -> +07:00
+  return Date.parse(text);
+}
+
+function shortDesc(desc) {
+  return String(desc ?? '').replace(/^Suricata:\s*Alert\s*-\s*/i, '').replace(/^\[SOC TEST\]\s*/i, '').trim();
+}
+
+/* Markdown tối giản cho văn bản LLM (đã escape trước khi định dạng → an toàn XSS). */
+function md(text) {
+  const inline = s => s.replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  let html = '', list = null;
+  const close = () => { if (list) { html += `</${list}>`; list = null; } };
+  for (const raw of esc(text).split('\n')) {
+    const line = raw.trimEnd();
+    let m;
+    if (!line.trim()) { close(); continue; }
+    if ((m = line.match(/^\s*#{1,6}\s+(.*)$/))) { close(); html += `<h4>${inline(m[1])}</h4>`; continue; }
+    if ((m = line.match(/^\s*[*-]\s+(.*)$/))) { if (list !== 'ul') { close(); html += '<ul>'; list = 'ul'; } html += `<li>${inline(m[1])}</li>`; continue; }
+    if ((m = line.match(/^\s*\d+[.)]\s+(.*)$/))) { if (list !== 'ol') { close(); html += '<ol>'; list = 'ol'; } html += `<li>${inline(m[1])}</li>`; continue; }
+    close(); html += `<p>${inline(line)}</p>`;
+  }
+  close();
+  return `<div class="md">${html}</div>`;
+}
+
+/* ---------- Trạng thái ứng dụng ---------- */
+const state = {
+  route: 'tong-quan', incident: '', listHash: '#su-co', tab: 'timeline',
+  page: 1, query: '', level: '', source: '', analysis: '', columnSort: null,
+  range: null
+};
+let raw = null;
+let model = null;
+let signedIn = false;
+
+let refreshTimer, noticeTimer, decisionTarget, alertDrawerTrigger;
+const pageSize = 10;
+const pages = { 'tong-quan': 'Tổng quan', 'su-co': 'Quản lý sự cố', 'dieu-tra': 'Điều tra tự động', 'phe-duyet': 'Phê duyệt phản ứng' };
+
+const view = document.querySelector('#view');
+const alertDrawer = document.querySelector('#alert-drawer');
+const alertDrawerFields = document.querySelector('#alert-drawer-fields');
+const dialog = document.querySelector('#confirmation');
+const decisionForm = document.querySelector('#decision-form');
+const decisionNote = document.querySelector('#decision-note');
+const rangeDialog = document.querySelector('#range-dialog');
+const rangeForm = document.querySelector('#range-form');
+const rangeStart = document.querySelector('#range-start');
+const rangeEnd = document.querySelector('#range-end');
+const rangeError = document.querySelector('#range-error');
+const presetButtons = rangeForm.querySelectorAll('[data-preset]');
+
+/* ---------- Cầu nối Streamlit <-> giao diện ---------- */
+const Bridge = {
+  post(msg) { window.parent.postMessage({ isStreamlitMessage: true, ...msg }, '*'); },
+  ready() { this.post({ apiVersion: 1, type: 'streamlit:componentReady' }); },
+  height() { this.post({ type: 'streamlit:setFrameHeight', height: Math.max(window.innerHeight, 600) }); },
+  send(action, payload = {}) {
+    this.post({ type: 'streamlit:setComponentValue', dataType: 'json',
+      value: { action, ...payload, nonce: `${Date.now()}-${Math.random().toString(36).slice(2)}` } });
+  }
+};
+let lastSig = null, lastFlash = null, lastLoginErr = null, pendingDecision = null, needsRender = false;
+
+function applyData(data) {
+  const keepAll = !state.range || !model || (state.range.from <= model.first && state.range.to >= model.snapshot);
+  const prev = model ? new Map(model.incidents.map(i => [i.id, i])) : null;
+  raw = data;
+  model = buildModel(raw);
+  if (keepAll) state.range = { from: model.first, to: model.snapshot };
+  if (prev && signedIn) announceChanges(prev);
+}
+
+/* Thông báo khi có sự cố mới / sự cố trở thành CRITICAL / AI vừa điều tra xong */
+function announceChanges(prev) {
+  const fresh = model.incidents.filter(i => !prev.has(i.id));
+  const isCrit = i => i.risk_label === 'CRITICAL' || i.aiLevel === 'CRITICAL';
+  const newCrit = model.incidents.filter(i => isCrit(i) && !(prev.get(i.id) && isCrit(prev.get(i.id))));
+  const newReports = model.incidents.filter(i => i.r && prev.get(i.id) && !prev.get(i.id).r);
+  const parts = [];
+  if (fresh.length) parts.push(`${num(fresh.length)} sự cố mới`);
+  if (newCrit.length) parts.push(`${num(newCrit.length)} CRITICAL`);
+  if (newReports.length) parts.push(`${num(newReports.length)} báo cáo AI mới`);
+  if (!parts.length) return;
+  const target = newCrit[0] ?? newReports.sort(byRisk)[0] ?? fresh.sort(byRisk)[0];
+  const route = newReports.includes(target) && !fresh.includes(target) ? 'dieu-tra' : 'su-co';
+  if (fresh.length || newCrit.length) unseen.count += Math.max(fresh.length, newCrit.length);
+  updateTitle();
+  notice(`🔔 ${parts.join(' · ')}: ${target.title} (${target.ip}). Bấm để xem.`, incidentUrl(target, route));
+}
+function updateTitle() {
+  document.title = `${unseen.count ? `(${unseen.count}) ` : ''}Mini SOC · Trung tâm vận hành an ninh`;
+}
+function clearUnseen() { if (unseen.count) { unseen.count = 0; updateTitle(); } }
+
+function buildModel(data) {
+  const alerts = (data.alerts ?? []).map((a, i) => ({ ...a, at: parseTime(a.timestamp), key: a.alert_id || `row-${i}` }));
+  const alertsById = new Map(alerts.map(a => [a.key, a]));
+  const reportsById = new Map((data.reports ?? []).map(r => [r.incident_id, r]));
+  const decisionsById = new Map((data.decisions ?? []).map(d => [d.incident_id, d]));
+  const failuresById = new Map((data.agent_failures ?? []).map(f => [f.incident_id, f]));
+
+  const incidents = (data.incidents ?? []).map(inc => {
+    const at = parseTime(inc.start_time);
+    const endAt = parseTime(inc.end_time);
+    const rep = reportsById.get(inc.incident_id) ?? null;
+    const r = rep?.report ?? null;
+    const snap = rep?.incident_snapshot;
+    const stale = !!(rep && snap && (snap.start_time !== inc.start_time || snap.end_time !== inc.end_time || snap.alert_count !== inc.alert_count));
+    let incAlerts;
+    if (Array.isArray(inc.alert_ids) && inc.alert_ids.length) {
+      incAlerts = inc.alert_ids.map(id => alertsById.get(id)).filter(Boolean);
+    } else { // tương thích file cũ chưa có alert_ids
+      incAlerts = alerts.filter(a => a.src_ip === inc.src_ip && a.at >= at - 1000 && a.at <= endAt + 1000);
+    }
+    incAlerts.sort((a, b) => b.at - a.at);
+    const sources = Object.keys(inc.source_breakdown ?? {});
+    const title = r?.attack_type || shortDesc(inc.descriptions?.[0]) || 'Sự cố';
+    const aiLevel = r?.risk_level && LEVELS.includes(r.risk_level) ? r.risk_level : null;
+    return {
+      ...inc, id: inc.incident_id, at, endAt, title, rep, r, stale, alerts: incAlerts,
+      sources: sources.length ? sources : [...new Set(incAlerts.map(a => a.source_type).filter(Boolean))],
+      ip: inc.src_ip, aiLevel, decision: decisionsById.get(inc.incident_id) ?? null,
+      aiFail: (() => { const f = failuresById.get(inc.incident_id); return f && f.alert_count === inc.alert_count ? f : null; })(),
+      proposal: !!r?.should_block_ip,
+      open: inc.status === 'open', closeReason: inc.close_reason ?? null, part: inc.part ?? 0, continues: inc.continues ?? null,
+      searchText: [inc.incident_id, title, inc.src_ip, ...(inc.dest_ips ?? []), ...(inc.descriptions ?? []), ...(inc.signatures ?? [])].join(' ').toLocaleLowerCase('vi')
+    };
+  });
+  const incidentsById = new Map(incidents.map(i => [i.id, i]));
+  const orphanReports = (data.reports ?? []).filter(r => !incidentsById.has(r.incident_id));
+  const times = [...alerts.map(a => a.at), ...incidents.map(i => i.endAt), parseTime(data.pipeline_stats?.generated_at)].filter(Number.isFinite);
+  const firstTimes = [...alerts.map(a => a.at), ...incidents.map(i => i.at)].filter(Number.isFinite);
+  const snapshot = times.length ? Math.max(...times) : Date.now();
+  const first = firstTimes.length ? Math.min(...firstTimes) : snapshot - day;
+  const provider = (data.reports ?? []).find(r => r.llm_provider)?.llm_provider ?? '';
+  return { alerts, incidents, incidentsById, orphanReports, snapshot, first, provider, stats: data.pipeline_stats ?? null, meta: data.meta ?? {}, evaluation: data.evaluation ?? null };
+}
+
+/* ---------- Truy vấn trên model ---------- */
+const inRangeIncidents = () => model.incidents.filter(i => i.at >= state.range.from && i.at <= state.range.to);
+const inRangeAlerts = () => model.alerts.filter(a => a.at >= state.range.from && a.at <= state.range.to);
+const byRisk = (a, b) => b.risk_score - a.risk_score || levelIndex(b.aiLevel) - levelIndex(a.aiLevel) || b.at - a.at;
+const pendingIncidents = () => model.incidents.filter(i => i.proposal && !i.decision);
+
+const serviceMode = () => raw?.meta?.source === 'sqlite';
+const agentMinLevel = () => HEALTH?.agent?.min_level || 'MEDIUM';
+const agentBusy = item => !!HEALTH?.agent?.busy && HEALTH.agent.busy === item.id;
+const aiSkipped = item => serviceMode() && !item.r && !item.open && levelIndex(item.risk_label) < levelIndex(agentMinLevel());
+/* ---------- Trạng thái chặn IP (đọc từ Gateway qua SSH / cảnh báo Wazuh 651) ---------- */
+const blocksOf = ip => (BLOCKS.items ?? []).filter(b => b.ip === ip);
+const manualBlock = ip => blocksOf(ip).find(b => b.kind === 'manual' && b.where === 'Gateway');
+const autoBlocks = ip => blocksOf(ip).filter(b => b.kind === 'auto');
+const blockKindChip = b => b.kind === 'manual' ? chip('Chuyên viên chặn', 'teal') : chip('Chặn tự động (Wazuh AR)', 'purple');
+const whenMs = ms => ms ? whenSec(ms) : '–';
+function blockStatusChips(ip) {
+  const list = blocksOf(ip);
+  if (!list.length) return chip('Không bị chặn', 'neutral');
+  return list.map(b => `${blockKindChip(b)} <span class="caption">${esc(b.where)}${b.simulated ? ' · mô phỏng' : ''}</span>`).join(' ');
+}
+function incidentStatus(item) {
+  if (item.decision?.decision === 'approved') {
+    const ex = item.decision.execution, ip = item.decision.ip ?? item.r?.attacker_ip;
+    if (manualBlock(ip)) return ['Đã chặn (chuyên viên)', 'teal'];
+    if (ex && !ex.executed && ex.mode !== 'dry-run') return [autoBlocks(ip).length ? 'Chặn thất bại · đang bị chặn tự động' : 'Chặn thất bại', 'red'];
+    if (autoBlocks(ip).length) return ['Bị chặn tự động', 'purple'];
+    if (BLOCKS.gateway_ok === false) return ['Đã duyệt chặn', 'teal'];
+    if ((BLOCKS.history ?? []).some(x => x.type === 'unblock' && x.ip === ip && x.kind === 'manual')) return ['Đã gỡ chặn', 'neutral'];
+    return [ex?.executed ? 'Không còn bị chặn' : 'Đã duyệt chặn', ex?.executed ? 'neutral' : 'teal'];
+  }
+  if (item.proposal && !item.decision && autoBlocks(item.r.attacker_ip).length && !manualBlock(item.r.attacker_ip)) return ['Chờ phê duyệt · đang bị chặn tự động', 'amber'];
+  if (item.proposal && !item.decision && manualBlock(item.r.attacker_ip)) return ['Chờ phê duyệt · IP đã bị chặn', 'amber'];
+  if (item.decision?.decision === 'rejected') return ['Đã từ chối', 'neutral'];
+  if (item.proposal && !item.stale) return ['Chờ phê duyệt', 'amber'];
+  if (agentBusy(item)) return ['AI đang điều tra', 'purple'];
+  if (item.open) return ['Đang diễn ra', 'red'];
+  if (item.r && item.stale) return [serviceMode() ? 'Chờ AI điều tra lại' : 'Báo cáo lỗi thời', serviceMode() ? 'amber' : 'red'];
+  if (item.proposal) return ['Chờ phê duyệt', 'amber'];
+  if (item.r) return ['Đã điều tra', 'purple'];
+  if (aiSkipped(item)) return [`Không cần AI (${item.risk_label})`, 'neutral'];
+  if (!item.r && item.aiFail) return [item.aiFail.next_retry_ms ? `AI lỗi · thử lại ${formatTime.format(item.aiFail.next_retry_ms)}` : `AI lỗi (${item.aiFail.attempts} lần)`, 'red'];
+  return [serviceMode() ? 'Chờ AI' : 'Chờ điều tra', serviceMode() ? 'amber' : 'neutral'];
+}
+const statusBadge = item => chip(...incidentStatus(item));
+const analysisKey = item => !item.r ? (item.open ? 'running' : aiSkipped(item) ? 'skipped' : 'waiting') : item.stale ? 'stale' : 'reviewed';
+const analysisLabels = { reviewed: 'Đã điều tra', waiting: 'Chờ điều tra', stale: 'Báo cáo lỗi thời', running: 'Đang diễn ra', skipped: 'Không cần AI' };
+const analysisTone = { reviewed: 'teal', waiting: 'amber', stale: 'red', running: 'red', skipped: 'neutral' };
+const analysisBadge = item => chip(analysisLabels[analysisKey(item)], analysisTone[analysisKey(item)]);
+function aiCell(item) {
+  if (!item.aiLevel) return chip('Chưa có', 'neutral');
+  const up = levelIndex(item.aiLevel) > levelIndex(item.risk_label);
+  return `${levelChip(item.aiLevel)}${up ? ' <span class="up" title="AI nâng mức rủi ro so với điểm ban đầu">↑</span>' : ''}`;
+}
+const incidentUrl = (item, route = 'dieu-tra') => `#${route}/${encodeURIComponent(item.id)}`;
+
+/* ---------- Khung chung ---------- */
+function rangeLabel() {
+  const { from, to } = state.range;
+  const near = (x, y) => Math.abs(x - y) < 1500;   // ô chọn giờ chỉ chính xác đến giây
+  if (from <= model.first + 1500 && to >= model.snapshot) return 'Toàn bộ dữ liệu';
+  if (near(to, model.snapshot)) {
+    for (const [ms, label] of [[hour, '1 giờ qua'], [day, '24 giờ qua'], [7 * day, '7 ngày qua']]) if (near(to - from, ms)) return label;
+  }
+  return `${whenSec(from)} – ${whenSec(to)}`;
+}
+function rangeControl() {
+  const label = rangeLabel();
+  return `<button class="btn range-trigger" type="button" data-action="range" aria-haspopup="dialog" aria-controls="range-dialog" aria-label="Chọn khoảng thời gian. Đang chọn ${esc(label)}">
+    <span aria-hidden="true">◷</span><span>${esc(label)}</span><span aria-hidden="true">▾</span></button>`;
+}
+function warningBanners() {
+  const warnings = model.meta?.warnings ?? [];
+  const out = [];
+  if (warnings.length) out.push(`<div class="banner"><span aria-hidden="true">⚠</span><p>${warnings.map(esc).join(' · ')}</p></div>`);
+  if (model.stats?.truncated) out.push('<div class="banner"><span aria-hidden="true">⚠</span><p>Lần kéo alert gần nhất bị cắt bớt (số alert vượt giới hạn truy vấn). Hãy thu hẹp khoảng thời gian khi chạy run_live_grouping.py.</p></div>');
+  if (model.orphanReports.length) out.push(`<div class="banner"><span aria-hidden="true">⚠</span><p>${num(model.orphanReports.length)} báo cáo điều tra không khớp sự cố nào trong incidents.json (có thể do chạy lại run_dbscan.py). Hãy chạy lại react_agent.py.</p></div>`);
+  return out.join('');
+}
+
+function renderDataStatus() {
+  const s = model.stats;
+  const rows = [
+    ['Chế độ', MODE === 'mock' ? 'Mô phỏng' : 'SOC Core'],
+    ['Kéo alert', s?.generated_at ? esc(s.generated_at) : '–'],
+    ['Alert hợp lệ', num(model.alerts.length)],
+    ['Sự cố', num(model.incidents.length)],
+    ['LLM', esc(model.provider || HEALTH?.agent?.provider || '–')]
+  ].map(([k, v]) => [k, v, null]);
+  if (serviceMode()) {
+    const now = HEALTH.now_ms || Date.now();
+    const age = hb => hb?.ts_ms ? Math.max(0, Math.round((now - hb.ts_ms) / 1000)) : null;
+    const ago = sec => sec === null ? 'chưa chạy' : sec < 90 ? `${sec}s trước` : `${Math.round(sec / 60)} phút trước`;
+    const p = HEALTH.pipeline, a = HEALTH.agent, pa = age(p), aa = age(a);
+    const pOk = pa !== null && pa < 120 && !p?.error, aOk = aa !== null && aa < 180;
+    rows.unshift(['Pipeline', pOk ? `Hoạt động · ${ago(pa)}` : (p?.error ? `Lỗi: ${esc(p.error).slice(0, 60)}` : `Mất tín hiệu · ${ago(pa)}`), pOk],
+      ['Sự cố đang mở', num(p?.open ?? 0), null],
+      ['AI Agent', !aOk ? `Mất tín hiệu · ${ago(aa)}` : a?.busy ? `Đang điều tra ${a.busy_since ? `${Math.max(0, Math.round((now - a.busy_since) / 1000))}s ` : ''}· chờ ${num(Math.max(0, (a.queue ?? 1) - 1))}` : `Rảnh · chờ ${num(a?.queue ?? 0)}`, aOk]);
+  }
+  document.querySelector('#data-status').innerHTML = rows.map(([k, v, ok]) =>
+    `<li><span class="dot"${ok === false ? ' style="color:var(--red)"' : ok ? ' style="color:var(--teal)"' : ' style="color:#9aa4b2"'}></span>${k}<span class="caption">${v}</span></li>`).join('');
+  document.querySelector('#mode-chip').innerHTML = MODE === 'mock'
+    ? chip('<span class="dot"></span>Dữ liệu mô phỏng', 'teal')
+    : chip('<span class="dot"></span>Dữ liệu thực · SOC Core', 'live');
+}
+
+/* ---------- Tổng quan ---------- */
+function overview() {
+  return `<section>
+    <div class="page-head">
+      <div>
+        <p>Cảnh báo đã chuẩn hóa, sự cố đã gom nhóm, điểm rủi ro và kết quả điều tra của AI Agent.</p>
+        <p class="caption">${MODE === 'live' ? `Tự làm mới mỗi ${AUTO_REFRESH_SEC} giây · ` : ''}Dữ liệu đến ${whenSec(model.snapshot)} (UTC+7)</p>
+      </div>
+      <div class="actions">${rangeControl()}<button class="btn primary" type="button" data-action="refresh"><span aria-hidden="true">↻</span> Làm mới</button></div>
+    </div>
+    ${warningBanners()}
+    <div id="overview-data">${overviewResults()}</div>
+  </section>`;
+}
+
+function overviewResults() {
+  const rows = inRangeIncidents().sort(byRisk);
+  const alerts = inRangeAlerts();
+  const high = rows.filter(i => levelIndex(i.risk_label) >= 2).length;
+  const aiCritical = rows.filter(i => i.aiLevel === 'CRITICAL').length;
+  const aiUp = rows.filter(i => i.aiLevel && levelIndex(i.aiLevel) > levelIndex(i.risk_label)).length;
+  const pending = rows.filter(i => i.proposal && !i.decision).length;
+  const reduction = alerts.length ? formatPercent.format(1 - rows.length / alerts.length) : null;
+  const s = model.stats;
+  return `<div class="cards">
+      <div class="stat"><div class="stat-head">Cảnh báo hợp lệ<span class="symbol tile-icon teal" aria-hidden="true">≋</span></div><strong class="stat-value">${num(alerts.length)}</strong>
+        <p class="caption">${s ? `Lần kéo gần nhất: ${num(s.total_hits_in_indexer)} alert thô · loại ${num(s.dropped_no_src_ip)}` : 'Chưa có pipeline_stats.json'}</p></div>
+      <a class="stat" href="#su-co"><div class="stat-head">Sự cố đã gom<span class="symbol tile-icon purple" aria-hidden="true">▤</span></div><strong class="stat-value">${num(rows.length)}</strong>
+        <p class="caption">${reduction ? `Giảm ${reduction} số mục cần xử lý` : 'Không có sự cố trong khoảng đã chọn'}</p></a>
+      <a class="stat" href="#su-co/rui-ro-cao"><div class="stat-head">Rủi ro HIGH trở lên<span class="symbol tile-icon red" aria-hidden="true">△</span></div><strong class="stat-value">${num(high)}</strong>
+        <p class="caption">Sau điều tra AI: ${num(aiCritical)} CRITICAL${aiUp ? ` · ${num(aiUp)} sự cố được nâng mức` : ''}</p></a>
+      <a class="stat" href="#phe-duyet"><div class="stat-head">Chờ phê duyệt<span class="symbol tile-icon amber" aria-hidden="true">◷</span></div><strong class="stat-value">${num(pending)}</strong>
+        <p class="caption">Đề xuất chặn IP nguồn từ AI Agent</p></a>
+    </div>
+    <div class="analytics">
+      <section class="panel" aria-labelledby="chart-title">
+        <div class="panel-head"><div><h2 id="chart-title">Diễn biến cảnh báo và rủi ro</h2><p class="caption">Cột: số cảnh báo theo ${chartInterval().label} · Điểm: rủi ro cao nhất của sự cố bắt đầu trong khoảng đó</p></div>
+          ${rows.length ? chip(`Đỉnh ${fmt1(rows[0].risk_score)}/10`, levelTone[rows[0].risk_label] ?? 'teal') : ''}</div>
+        ${alerts.length || rows.length ? `
+          <div class="chart-wrap"><canvas id="risk-chart" role="img" aria-label="Biểu đồ số cảnh báo và điểm rủi ro theo thời gian"></canvas><div id="chart-tip" class="chart-tip" hidden></div></div>
+          <div class="legend"><span><i class="bars"></i>Số cảnh báo</span><span><i></i>Điểm rủi ro (0–10)</span><span><i class="hi"></i>HIGH (6)</span><span><i class="crit"></i>CRITICAL (8)</span></div>`
+          : '<div class="chart-wrap"><p class="chart-empty">Không có dữ liệu trong khoảng thời gian đã chọn.</p></div>'}
+      </section>
+      <section class="panel" aria-labelledby="ip-title">
+        <div class="panel-head"><div><h2 id="ip-title">Top IP nguồn</h2><p class="caption">Xếp theo số cảnh báo trong kỳ</p></div></div>
+        ${alerts.length ? `<ol class="ip-list">${topIps(alerts)}</ol>` : '<p class="empty">Không có IP nguồn trong khoảng đã chọn.</p>'}
+      </section>
+    </div>
+    <div class="analytics even">
+      <section class="panel" aria-labelledby="funnel-title">
+        <div class="panel-head"><div><h2 id="funnel-title">Luồng xử lý dữ liệu</h2><p class="caption">Từ alert thô trên Wazuh Indexer đến đề xuất phản ứng</p></div></div>
+        ${funnel(rows, alerts)}
+      </section>
+      <section class="panel" aria-labelledby="level-title">
+        <div class="panel-head"><div><h2 id="level-title">Mức rủi ro: ban đầu và sau điều tra AI</h2><p class="caption">Ban đầu: công thức Risk Score · Sau điều tra: kết luận của ReAct Agent</p></div></div>
+        ${levelTable(rows)}
+      </section>
+    </div>
+    <section class="panel" aria-labelledby="priority-title">
+      <div class="panel-head"><div><h2 id="priority-title">Sự cố ưu tiên</h2><p class="caption">Xếp theo điểm rủi ro giảm dần</p></div><a class="btn" href="#su-co">Xem tất cả <span aria-hidden="true">→</span></a></div>
+      ${table(rows.slice(0, 5), 'overview')}
+      <div class="table-foot caption"><span>Hiển thị ${num(Math.min(5, rows.length))}/${num(rows.length)} sự cố</span><span>Dữ liệu đến ${whenSec(model.snapshot)}</span></div>
+    </section>`;
+}
+
+function topIps(alerts) {
+  const counts = new Map();
+  for (const a of alerts) counts.set(a.src_ip, (counts.get(a.src_ip) ?? 0) + 1);
+  const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  return ranked.map(([ip, count], index) => `<li><a href="#su-co/ip/${encodeURIComponent(ip)}">
+    <span class="rank mono">${String(index + 1).padStart(2, '0')}</span>
+    <code class="mono">${esc(ip)}</code><span class="ip-count mono">${num(count)}</span>
+    <span class="ip-bar" aria-hidden="true"><span style="width:${100 * count / ranked[0][1]}%"></span></span>
+  </a></li>`).join('');
+}
+
+function funnel(rows, alerts) {
+  const s = model.stats;
+  const investigated = rows.filter(i => i.r).length;
+  const proposals = rows.filter(i => i.proposal).length;
+  const steps = [
+    ['Alert thô trên Indexer (lần kéo gần nhất)', s?.total_hits_in_indexer],
+    ['Alert hợp lệ (có src_ip) trong kỳ', alerts.length],
+    ['Sự cố sau gom nhóm DBSCAN + Anti-Drop', rows.length],
+    ['Sự cố đã được AI Agent điều tra', investigated],
+    ['Đề xuất chặn IP', proposals]
+  ].filter(([, v]) => Number.isFinite(v));
+  const max = Math.max(1, ...steps.map(([, v]) => v));
+  return `<ul class="funnel">${steps.map(([label, v]) => `<li><span>${label}</span><strong class="mono">${num(v)}</strong>
+    <span class="ip-bar" aria-hidden="true"><span style="width:${Math.max(2, 100 * v / max)}%"></span></span></li>`).join('')}</ul>`;
+}
+
+function levelTable(rows) {
+  const count = (key, level) => rows.filter(i => i[key] === level).length;
+  const none = rows.filter(i => !i.aiLevel).length;
+  return `<div class="table-scroll"><table class="level-table"><thead><tr><th scope="col">Mức</th><th scope="col">Ban đầu</th><th scope="col">Sau điều tra AI</th></tr></thead><tbody>
+    ${[...LEVELS].reverse().map(l => `<tr><td>${levelChip(l)} <span class="caption">${levelVi[l]}</span></td><td class="mono">${num(count('risk_label', l))}</td><td class="mono">${num(count('aiLevel', l))}</td></tr>`).join('')}
+    ${none ? `<tr><td class="muted">Chưa điều tra</td><td class="mono">–</td><td class="mono">${num(none)}</td></tr>` : ''}
+  </tbody></table></div>`;
+}
+
+/* ---------- Biểu đồ (canvas, không cần thư viện ngoài) ---------- */
+function chartInterval() {
+  const duration = state.range.to - state.range.from;
+  if (duration <= 30 * minute) return { step: minute, label: 'phút' };
+  if (duration <= 3 * hour) return { step: 5 * minute, label: '5 phút' };
+  if (duration <= 2 * day) return { step: hour, label: 'giờ' };
+  const daysPerBucket = Math.ceil(duration / (60 * day));
+  return { step: daysPerBucket * day, label: daysPerBucket === 1 ? 'ngày' : `${num(daysPerBucket)} ngày` };
+}
+const chartLayouts = new WeakMap();
+let chartFrame = 0;
+function scheduleChartDraw() {
+  if (chartFrame || !signedIn || state.route !== 'tong-quan') return;
+  chartFrame = requestAnimationFrame(() => { chartFrame = 0; drawChart(); });
+}
+function drawChart() {
+  const canvas = view.querySelector('#risk-chart');
+  if (!canvas) return;
+  const width = canvas.clientWidth, height = canvas.clientHeight, ratio = window.devicePixelRatio || 1;
+  const previous = chartLayouts.get(canvas);
+  if (!width || !height || (previous?.width === width && previous.height === height && previous.ratio === ratio)) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  chartLayouts.set(canvas, { width, height, ratio });
+  const tip = view.querySelector('#chart-tip');
+  tip.hidden = true;
+  canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  const { step } = chartInterval();
+  const { from, to } = state.range;
+  const start = Math.floor((from + zoneOffset) / step) * step - zoneOffset;
+  const size = Math.max(1, Math.floor((to - start) / step) + 1);
+  const counts = Array(size).fill(0), risks = Array(size).fill(null), levels = Array(size).fill(null);
+  for (const a of inRangeAlerts()) { const i = Math.floor((a.at - start) / step); if (i >= 0 && i < size) counts[i]++; }
+  for (const inc of inRangeIncidents()) {
+    const i = Math.floor((inc.at - start) / step);
+    if (i >= 0 && i < size && (risks[i] === null || inc.risk_score > risks[i])) { risks[i] = inc.risk_score; levels[i] = inc.risk_label; }
+  }
+  const maxCount = Math.max(1, ...counts);
+  const left = 32, right = width - 36, top = 11, bottom = height - 26;
+  const slot = (right - left) / size;
+  const x = i => left + slot * (i + 0.5);
+  const yRisk = v => bottom - (bottom - top) * v / 10;
+  const yCount = v => bottom - (bottom - top) * v / maxCount;
+  const timeLabel = i => (step < day ? (step < 5 * minute ? formatSec : formatTime) : formatDate).format(start + i * step);
+  const segment = (x1, y1, x2, y2) => { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
+  ctx.font = '11px Segoe UI, sans-serif';
+  for (const v of [0, 2, 4, 6, 8, 10]) {
+    ctx.strokeStyle = '#e3e8ee'; ctx.lineWidth = 1; segment(left, yRisk(v), right, yRisk(v));
+    ctx.fillStyle = '#5b6676'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(v, left - 8, yRisk(v));
+  }
+  ctx.textAlign = 'left'; ctx.fillText(num(maxCount), right + 6, top + 4); ctx.fillText('0', right + 6, bottom);
+  const tickCount = Math.min(size, width < 450 ? 4 : 7);
+  for (let t = 0; t < tickCount; t++) {
+    const i = tickCount === 1 ? 0 : Math.round(t * (size - 1) / (tickCount - 1));
+    ctx.fillStyle = '#5b6676'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(timeLabel(i), x(i), bottom + 8);
+  }
+  const barWidth = Math.max(2, Math.min(28, slot * 0.6));
+  ctx.fillStyle = '#5eb8ab55';
+  counts.forEach((c, i) => { if (c) ctx.fillRect(x(i) - barWidth / 2, yCount(c), barWidth, bottom - yCount(c)); });
+  ctx.setLineDash([5, 5]); ctx.lineWidth = 1;
+  ctx.strokeStyle = '#c98a1b'; segment(left, yRisk(6), right, yRisk(6));
+  ctx.strokeStyle = '#c2414f'; segment(left, yRisk(8), right, yRisk(8));
+  ctx.setLineDash([]);
+  const pts = risks.map((v, i) => v === null ? null : [x(i), yRisk(v), levels[i]]).filter(Boolean);
+  if (pts.length > 1) {
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    for (const p of pts.slice(1)) ctx.lineTo(p[0], p[1]);
+    ctx.strokeStyle = '#0f766e'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
+  }
+  const dotColor = { CRITICAL: '#c2414f', HIGH: '#c98a1b', MEDIUM: '#6d4fd1', LOW: '#7b8696' };
+  for (const [px, py, lv] of pts) { ctx.beginPath(); ctx.arc(px, py, 4, 0, 2 * Math.PI); ctx.fillStyle = dotColor[lv] ?? '#14917f'; ctx.fill(); }
+  let active = -1;
+  canvas.onpointermove = event => {
+    const cx = event.clientX - canvas.getBoundingClientRect().left;
+    const i = Math.max(0, Math.min(size - 1, Math.floor((cx - left) / slot)));
+    if (i === active) return;
+    active = i;
+    tip.textContent = `${timeLabel(i)} · ${num(counts[i])} cảnh báo${risks[i] === null ? '' : ` · rủi ro ${fmt1(risks[i])} ${levels[i]}`}`;
+    tip.hidden = false;
+    tip.style.left = `${Math.max(0, Math.min(x(i) + 8, width - tip.offsetWidth))}px`;
+    tip.style.top = `${Math.max(0, Math.min(yCount(counts[i]), risks[i] === null ? bottom : yRisk(risks[i])) - tip.offsetHeight - 7)}px`;
+  };
+  canvas.onpointerleave = () => { active = -1; tip.hidden = true; };
+}
+
+/* ---------- Bảng sự cố ---------- */
+const incidentColumns = {
+  id: 'ID sự cố', title: 'Sự cố', ip: 'IP nguồn', source: 'Nguồn', risk: 'Risk ban đầu /10',
+  ai: 'Sau điều tra AI', count: 'Cảnh báo', status: 'Trạng thái', at: 'Bắt đầu (UTC+7)'
+};
+const collator = new Intl.Collator('vi', { numeric: true, sensitivity: 'base' });
+function sortValue(item, key) {
+  return { id: item.id, title: item.title, ip: item.ip, source: item.sources.join(','), risk: item.risk_score,
+    ai: levelIndex(item.aiLevel), count: item.alert_count, status: incidentStatus(item)[0], at: item.at }[key];
+}
+function compareColumn(a, b, { key, direction }) {
+  const l = sortValue(a, key), r = sortValue(b, key);
+  const order = typeof l === 'number' ? l - r : collator.compare(l, r);
+  return (direction === 'ascending' ? order : -order) || byRisk(a, b);
+}
+function sortableHeading(key, label) {
+  const active = state.columnSort ?? { key: 'risk', direction: 'descending' };
+  const direction = active.key === key ? active.direction : '';
+  const arrow = direction === 'ascending' ? '↑' : direction === 'descending' ? '↓' : '↕';
+  return `<th scope="col" class="sortable-heading"${direction ? ` aria-sort="${direction}"` : ''}>
+    <button type="button" class="column-sort" data-action="sort-column" data-key="${key}">${label}<span aria-hidden="true">${arrow}</span></button></th>`;
+}
+function table(rows, route) {
+  if (!rows.length) return '<p class="empty">Không có sự cố phù hợp. Hãy thay đổi bộ lọc hoặc khoảng thời gian.</p>';
+  const managing = route === 'su-co';
+  const cols = Object.entries(incidentColumns).filter(([k]) => managing || !['id', 'at', 'source'].includes(k));
+  const head = cols.map(([k, label]) => managing ? sortableHeading(k, label) : `<th scope="col">${label}</th>`).join('');
+  const linkRoute = managing ? 'su-co' : 'su-co';
+  return `<div class="table-scroll" tabindex="0" role="region" aria-label="Bảng sự cố"><table>
+    <thead><tr>${head}</tr></thead>
+    <tbody>${rows.map(item => `<tr>
+      ${managing ? `<td class="mono">${esc(item.id)}</td>` : ''}
+      <td><a class="incident-link" href="${incidentUrl(item, linkRoute)}">${esc(item.title)}</a>${managing ? '' : `<span class="incident-id mono muted">${esc(item.id)} · ${whenSec(item.at)}</span>`}</td>
+      <td class="mono">${esc(item.ip)}</td>
+      ${managing ? `<td>${item.sources.map(sourceChip).join(' ')}</td>` : ''}
+      <td>${riskBadge(item)}</td><td>${aiCell(item)}</td><td class="mono">${num(item.alert_count)}</td><td>${statusBadge(item)}</td>
+      ${managing ? `<td class="mono">${timeTag(item.at)}</td>` : ''}
+    </tr>`).join('')}</tbody></table></div>`;
+}
+
+function incidentList() {
+  const managing = state.route === 'su-co';
+  return `<section>
+    <div class="page-head">
+      <div>${managing ? `<p>Danh sách siêu sự cố (Meta-Incident) từ ${serviceMode() ? 'kho dữ liệu soc.db (dịch vụ pipeline tự động)' : 'incidents.json'}.</p>` : `<div class="investigation-counts">${investigationCounts()}</div>`}
+        <p class="caption">Bấm vào sự cố để xem ${managing ? 'chi tiết, thành phần điểm rủi ro và toàn bộ cảnh báo' : 'chuỗi suy luận ReAct và báo cáo của AI Agent'}.</p></div>
+      <div class="actions">${rangeControl()}<button class="btn primary" type="button" data-action="refresh"><span aria-hidden="true">↻</span> Làm mới</button></div>
+    </div>
+    ${warningBanners()}
+    <div class="panel${managing ? ' incident-list-panel' : ''}">
+      <div class="filters${managing ? ' incident-toolbar' : ''}">
+        <input type="search" id="search" aria-label="Tìm sự cố" placeholder="Tìm theo ID, loại tấn công, IP, mã rule…">
+        <select id="level-filter" aria-label="Mức rủi ro ban đầu"><option value="">Mọi mức rủi ro</option><option value="high">HIGH trở lên</option>${[...LEVELS].reverse().map(l => `<option value="${l}">${l}</option>`).join('')}</select>
+        ${managing ? '<select id="source-filter" aria-label="Nguồn cảnh báo"><option value="">Mọi nguồn</option><option value="suricata">Suricata</option><option value="wazuh">Wazuh</option></select>'
+          : `<select id="analysis-filter" aria-label="Trạng thái điều tra"><option value="">Mọi trạng thái</option>${Object.entries(analysisLabels).map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>`}
+        <button class="btn" type="button" data-action="reset">Xóa bộ lọc</button>
+      </div>
+      <div id="incident-results"></div>
+    </div>
+  </section>`;
+}
+function investigationCounts() {
+  const rows = inRangeIncidents();
+  const c = k => rows.filter(i => analysisKey(i) === k).length;
+  return `${chip(`${num(c('reviewed'))} đã điều tra`, 'teal')} ${chip(`${num(c('waiting'))} chờ điều tra`, 'amber')}${c('running') ? ` ${chip(`${num(c('running'))} đang diễn ra`, 'red')}` : ''}${c('skipped') ? ` ${chip(`${num(c('skipped'))} không cần AI`, 'neutral')}` : ''}${c('stale') ? ` ${chip(`${num(c('stale'))} báo cáo lỗi thời`, 'red')}` : ''}`;
+}
+function investigationTable(rows) {
+  if (!rows.length) return '<p class="empty">Không có hồ sơ phù hợp. Hãy thay đổi bộ lọc.</p>';
+  return `<div class="table-scroll" tabindex="0" role="region" aria-label="Hồ sơ điều tra"><table>
+    <thead><tr><th scope="col">Sự cố</th><th scope="col">Trạng thái điều tra</th><th scope="col">Kết luận</th><th scope="col">Risk ban đầu</th><th scope="col">Sau AI</th><th scope="col">Thời gian điều tra</th><th scope="col">Hồ sơ</th></tr></thead>
+    <tbody>${rows.map(item => `<tr>
+      <td>${esc(item.title)}<span class="incident-id mono muted">${esc(item.id)}</span></td>
+      <td>${analysisBadge(item)}</td>
+      <td>${item.r ? esc(item.r.attack_status) : '–'}</td>
+      <td>${riskBadge(item)}</td><td>${aiCell(item)}</td>
+      <td class="mono">${item.rep ? `${fmt1(item.rep.investigation_time_sec)} s · ${num(item.rep.total_steps)} bước` : '–'}</td>
+      <td><a class="incident-link" href="${incidentUrl(item)}" aria-label="Xem hồ sơ ${esc(item.id)}">Xem hồ sơ →</a></td>
+    </tr>`).join('')}</tbody></table></div>`;
+}
+function filteredRows() {
+  const q = state.query.trim().toLocaleLowerCase('vi');
+  return inRangeIncidents().filter(item =>
+    (!q || item.searchText.includes(q)) &&
+    (!state.level || (state.level === 'high' ? levelIndex(item.risk_label) >= 2 : item.risk_label === state.level)) &&
+    (state.route !== 'su-co' || !state.source || item.sources.includes(state.source)) &&
+    (state.route !== 'dieu-tra' || !state.analysis || analysisKey(item) === state.analysis));
+}
+function updateIncidentList() {
+  const results = document.querySelector('#incident-results');
+  if (!results) return;
+  const rows = filteredRows();
+  if (state.route === 'su-co' && state.columnSort) rows.sort((a, b) => compareColumn(a, b, state.columnSort));
+  else rows.sort(byRisk);
+  const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
+  state.page = Math.min(state.page, pageCount);
+  const offset = (state.page - 1) * pageSize;
+  const pageRows = rows.slice(offset, offset + pageSize);
+  const investigating = state.route === 'dieu-tra';
+  results.classList.toggle('full-page', !investigating && pageRows.length === pageSize);
+  results.innerHTML = `${investigating ? investigationTable(pageRows) : table(pageRows, 'su-co')}<div class="table-foot caption">
+    <span role="status">${rows.length ? `${offset + 1}–${Math.min(offset + pageSize, rows.length)} / ` : ''}${num(rows.length)} ${investigating ? 'hồ sơ' : 'sự cố'}</span>
+    ${pageCount > 1 ? `<div class="pager"><button class="btn" data-action="prev" ${state.page === 1 ? 'disabled' : ''} aria-label="Trang trước">←</button><span>${state.page}/${pageCount}</span><button class="btn" data-action="next" ${state.page === pageCount ? 'disabled' : ''} aria-label="Trang sau">→</button></div>` : ''}
+  </div>`;
+}
+
+/* ---------- Chi tiết sự cố ---------- */
+function assetInfo(item) {
+  const obs = item.rep?.reasoning_trace?.find(s => s.action?.tool === 'check_asset')?.observation;
+  return obs && typeof obs === 'object' && obs.hostname ? `${esc(obs.hostname)} · ${esc(obs.role)}` : '';
+}
+function breakdownPanel(item) {
+  const b = item.risk_breakdown;
+  if (!b?.components) return `<section class="panel section-gap"><div class="panel-head"><h2>Thành phần điểm rủi ro</h2></div><p class="empty">incidents.json chưa có risk_breakdown (hãy chạy lại run_dbscan.py bản mới).</p></section>`;
+  const v2 = b.model === 'v2';
+  const rows = Object.entries(componentLabels).map(([key, [code, label, w]]) => {
+    const value = b.components[key], weight = b.weights?.[w], contrib = b.contributions?.[key];
+    if (v2 && key === 'S_rule') [code, label] = ['S_evidence', 'Bằng chứng theo giai đoạn tấn công'];
+    return `<div class="breakdown-row"><div><strong class="mono">${code}</strong><span class="caption" style="display:block">${label}</span></div>
+      <span class="ip-bar" aria-hidden="true"><span style="width:${Math.max(0, Math.min(100, 10 * value))}%"></span></span>
+      <span class="mono">${fmt1(value)} × ${fmt1(weight)} = <strong>${fmt1(contrib)}</strong></span></div>`;
+  }).join('');
+  let extra = '', formula = 'Risk = w1·S_rule + w2·A_criticality + w3·I_reputation + w4·F_frequency (mỗi thành phần 0–10)';
+  if (v2) {
+    const corr = b.correlation || {}, ev = b.evidence || {}, rules = corr.rules || [];
+    formula = `Risk v2 = min(10, w1·S_evidence + w2·A_criticality + w3·I_reputation + w4·F_frequency + B_correlation), B tối đa ${fmt1(corr.cap ?? 2)}. Trần S theo giai đoạn: thông tin 3 · trinh sát 5 · tấn công thử 7 · thành công 10`;
+    extra = `<div class="breakdown-row"><div><strong class="mono">B_correlation</strong><span class="caption" style="display:block">Điểm thưởng luật tương quan</span></div>
+      <span class="ip-bar" aria-hidden="true"><span style="width:${Math.max(0, Math.min(100, 50 * (corr.bonus || 0)))}%"></span></span>
+      <span class="mono">+ <strong>${fmt1(corr.bonus || 0)}</strong></span></div>
+      <div class="caption">${rules.length ? rules.map(r => `${chip(esc(r.id), r.bonus ? 'red' : 'amber')} ${esc(r.name)}: ${esc(r.detail)}${r.bonus ? ` (+${fmt1(r.bonus)})` : ''}`).join('<br>') : 'Không có luật tương quan nào kích hoạt.'}</div>
+      <div class="caption">Giai đoạn cao nhất: <strong>${esc(ev.max_stage_name ?? '?')}</strong> · ${Object.entries(ev.stage_counts || {}).map(([k, v]) => `${esc(k)} ${num(v)}`).join(' · ')}</div>
+      ${b.v1 ? `<div class="caption">So sánh công thức cũ (v1, S = severity cao nhất ${fmt1(b.v1.S_rule)}): ${fmt1(b.v1.risk_score)} · ${esc(b.v1.risk_label)}</div>` : ''}`;
+  }
+  return `<section class="panel section-gap" aria-labelledby="breakdown-title">
+    <div class="panel-head"><div><h2 id="breakdown-title">Thành phần điểm rủi ro</h2><p class="caption">${formula}</p></div>${riskBadge(item)}</div>
+    <div class="breakdown">${rows}${extra}<div class="breakdown-total"><span>Tổng Risk Score</span><span class="mono">${fmt1(item.risk_score)} / 10 · ${esc(item.risk_label)}</span></div></div>
+  </section>`;
+}
+function alertRecord(a) {
+  return `<tr>
+    <td><div class="alert-code"><button class="btn alert-toggle" type="button" data-action="open-alert" data-id="${esc(a.key)}" aria-expanded="false" aria-haspopup="dialog" aria-controls="alert-drawer" aria-label="Mở chi tiết ${esc(a.key)}" title="Mở chi tiết"></button>
+      <span class="mono">${esc(a.alert_id || '–')}</span></div></td>
+    <td class="mono">${timeTag(a.at)}</td>
+    <td>${esc(shortDesc(a.rule_desc))}</td><td class="mono">${esc(a.signature_id)}</td><td class="mono">${esc(a.severity)}</td>
+    <td>${sourceChip(a.source_type ?? '')}</td><td class="mono">${esc(a.dest_ip)}${a.dest_port ? `:${esc(a.dest_port)}` : ''}</td>
+  </tr>`;
+}
+function relatedAlerts(item) {
+  return `<section class="panel section-gap" aria-labelledby="related-alerts-title">
+    <div class="panel-head"><div><h2 id="related-alerts-title">Cảnh báo trong sự cố</h2><p class="caption">${Array.isArray(item.alert_ids) && item.alert_ids.length ? 'Truy vết theo alert_ids' : 'Khớp theo IP nguồn và thời gian (incidents.json cũ chưa có alert_ids)'} · Mới nhất trước · UTC+7</p></div>${chip(`${num(item.alerts.length)}/${num(item.alert_count)} cảnh báo`, 'teal')}</div>
+    ${item.alerts.length ? `<div class="table-scroll alert-scroll" tabindex="0" role="region" aria-labelledby="related-alerts-title"><table>
+      <thead><tr><th scope="col">Alert ID</th><th scope="col">Thời gian</th><th scope="col">Nội dung</th><th scope="col">Rule</th><th scope="col">Sev</th><th scope="col">Nguồn</th><th scope="col">Đích</th></tr></thead>
+      <tbody>${item.alerts.map(alertRecord).join('')}</tbody></table></div>`
+      : '<p class="empty">Không tìm thấy cảnh báo gốc (normalized_alerts.jsonl có thể đã được kéo lại sau khi gom nhóm).</p>'}
+  </section>`;
+}
+function openAlertDrawer(button) {
+  if (alertDrawer.open) return;
+  const alert = model.alerts.find(a => a.key === button.dataset.id);
+  if (!alert) return;
+  const fields = [
+    ['Alert ID (Wazuh _id)', esc(alert.alert_id || '–'), 'mono'], ['Thời gian (UTC+7)', timeTag(alert.at)],
+    ['Nội dung rule', esc(alert.rule_desc)], ['Rule / Signature ID', esc(alert.signature_id), 'mono'],
+    ['Severity', esc(alert.severity), 'mono'], ['Nguồn phát hiện', `${esc(alert.source_type ?? '')} · agent ${esc(alert.agent_name ?? '')}`],
+    ['IP nguồn', esc(alert.src_ip), 'mono'], ['Đích', `${esc(alert.dest_ip)}:${esc(alert.dest_port)} · ${esc(alert.protocol)}`, 'mono']
+  ];
+  const { at, key, ...record } = alert;
+  alertDrawerFields.innerHTML = `${fields.map(([l, v, c = '']) => `<div><dt>${l}</dt><dd class="${c}">${v}</dd></div>`).join('')}
+    <div><dt>Bản ghi chuẩn hóa (normalized_alerts.jsonl)</dt><dd><pre class="alert-raw-log"></pre></dd></div>`;
+  alertDrawerFields.querySelector('.alert-raw-log').textContent = JSON.stringify(record, null, 2);
+  alertDrawerTrigger?.setAttribute('aria-expanded', 'false');
+  alertDrawerTrigger = button;
+  button.setAttribute('aria-expanded', 'true');
+  alertDrawer.toggleAttribute('data-reserve-scrollbar', window.innerWidth > document.documentElement.clientWidth);
+  alertDrawer.showModal();
+  alertDrawerFields.scrollTop = 0;
+}
+
+const tabLabels = { timeline: 'Dòng thời gian', evidence: 'Bằng chứng', tools: 'Lượt truy vấn', conclusion: 'Kết luận' };
+function incidentTabContent(item, tab) {
+  const r = item.r;
+  if (tab === 'timeline') {
+    const base = `<li><strong>${whenSec(item.at)}</strong> · Cảnh báo đầu tiên của sự cố.</li><li><strong>${whenSec(item.endAt)}</strong> · Cảnh báo cuối cùng; gom ${num(item.alert_count)} cảnh báo vào ${esc(item.id)}, Risk ${fmt1(item.risk_score)} (${esc(item.risk_label)}).</li>`;
+    const ai = r?.evidence_timeline?.length ? `<h3 class="section-gap">Dòng thời gian do AI Agent dựng lại từ bằng chứng</h3><ol class="detail-list">${r.evidence_timeline.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : '';
+    return `<ol class="detail-list">${base}</ol>${ai}`;
+  }
+  if (tab === 'evidence') {
+    if (!r) return '<p class="muted">Chưa có báo cáo điều tra cho sự cố này.</p>';
+    return `<dl class="kv"><dt>Threat Intel</dt><dd>${esc(r.threat_intel_assessment)}</dd><dt>Tài sản mục tiêu</dt><dd>${esc(r.target_criticality)}</dd>
+      <dt>Trạng thái tấn công</dt><dd>${esc(r.attack_status)}</dd><dt>Mã rule</dt><dd class="mono">${(item.signatures ?? []).map(esc).join(', ')}</dd></dl>`;
+  }
+  if (tab === 'tools') {
+    const calls = (item.rep?.reasoning_trace ?? []).filter(s => s.phase === 'ACTION_OBSERVATION');
+    if (!calls.length) return '<p class="muted">Chưa có lượt gọi công cụ.</p>';
+    return `<ul class="detail-list">${calls.map(s => `<li>Bước ${num(s.step)} · <code>${esc(s.action.tool)}(${esc(Object.entries(s.action.args ?? {}).map(([k, v]) => `${k}=${JSON.stringify(v)}`).join(', '))})</code> · ${esc(toolLabels[s.action.tool] ?? '')}</li>`).join('')}</ul>
+      <p class="section-gap"><a class="btn" href="${incidentUrl(item)}">Xem đầy đủ quan sát của từng công cụ →</a></p>`;
+  }
+  if (!r) return '<p class="muted">Chưa có kết luận. Hãy chạy react_agent.py cho sự cố này.</p>';
+  return `<p>${esc(r.reasoning_summary)}</p><h3 class="section-gap">Khuyến nghị xử lý</h3><p>${esc(r.recommended_action)}</p>
+    <p class="caption section-gap">MITRE ATT&amp;CK · ${esc(r.mitre_technique)}</p>`;
+}
+function incidentScreen() {
+  const item = model.incidentsById.get(state.incident);
+  if (!item) return incidentList();
+  const dests = (item.dest_ips ?? []).map(esc).join(', ');
+  const asset = assetInfo(item);
+  return `<section>
+    <div class="page-head"><a class="btn" href="${state.listHash}">← Danh sách sự cố</a>
+      <div class="actions"><a class="btn" href="${incidentUrl(item)}">Hồ sơ điều tra AI →</a>${item.proposal ? `<a class="btn" href="${incidentUrl(item, 'phe-duyet')}">${item.decision ? 'Xem quyết định' : 'Xem đề xuất chặn'} →</a>` : ''}</div></div>
+    ${item.stale ? '<div class="banner error"><span aria-hidden="true">⚠</span><p>Báo cáo điều tra không khớp với sự cố hiện tại (thời gian hoặc số cảnh báo đã thay đổi). Hãy chạy lại react_agent.py.</p></div>' : ''}
+    <div class="panel detail-summary">
+      <div class="detail-title"><div><span class="mono">${esc(item.id)}</span><h2>${esc(item.title)}</h2></div>
+        <div class="actions">${riskBadge(item)} ${item.aiLevel ? levelChip(item.aiLevel, 'AI: ') : ''} ${statusBadge(item)}</div></div>
+      <dl class="detail-meta">
+        <div><dt>Bắt đầu – kết thúc (UTC+7)</dt><dd>${formatSec.format(item.at)} – ${formatSec.format(item.endAt)} · ${formatFullDate.format(item.at)}</dd></div>
+        <div><dt>IP nguồn</dt><dd class="mono">${esc(item.ip)}</dd></div>
+        <div><dt>Đích</dt><dd class="mono">${dests}${asset ? `<span class="caption" style="display:block">${asset}</span>` : ''}</dd></div>
+        <div><dt>Cổng</dt><dd class="mono">${(item.ports ?? []).map(esc).join(', ') || '–'}</dd></div>
+        <div><dt>Max severity</dt><dd class="mono">${esc(item.max_severity)}</dd></div>
+        ${item.open || item.closeReason ? `<div><dt>Trạng thái gom nhóm</dt><dd>${item.open ? 'Đang diễn ra (còn nhận alert)' : `Đã đóng · ${{ quiet: 'yên lặng ≥ 60 giây', max_duration: 'cắt vì kéo dài quá 15 phút', max_alerts: 'cắt vì quá nhiều alert' }[item.closeReason] ?? esc(item.closeReason)}`}${item.part ? `<span class="caption" style="display:block">Phần ${num(item.part + 1)} của một đợt tấn công kéo dài${item.continues && model.incidentsById.has(item.continues) ? ` · <a class="incident-link" href="${incidentUrl(model.incidentsById.get(item.continues), 'su-co')}">phần trước</a>` : ''}</span>` : ''}</dd></div>` : ''}
+        <div><dt>Cảnh báo / nguồn</dt><dd>${num(item.alert_count)} · ${Object.entries(item.source_breakdown ?? {}).map(([k, v]) => `${esc(k)} ${num(v)}`).join(', ') || '–'}</dd></div>
+      </dl>
+      <p class="caption section-gap">Hành vi: ${(item.descriptions ?? []).map(d => esc(shortDesc(d))).join(' · ')}</p>
+    </div>
+    ${breakdownPanel(item)}
+    ${relatedAlerts(item)}
+    <div class="panel section-gap">
+      <div class="tabs" aria-label="Nội dung phân tích">${Object.entries(tabLabels).map(([t, l]) => `<button class="tab" data-tab="${t}" id="tab-${t}" aria-controls="tab-content" aria-pressed="${state.tab === t}">${l}</button>`).join('')}</div>
+      <section id="tab-content" class="tab-content" aria-labelledby="tab-${state.tab}">${incidentTabContent(item, state.tab)}</section>
+    </div>
+  </section>`;
+}
+
+/* ---------- Điều tra tự động (ReAct trace) ---------- */
+function miniTable(head, rows) {
+  return `<div class="table-scroll"><table><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+}
+function observationSummary(tool, obs) {
+  if (obs === null || obs === undefined) return '<p class="muted">Không có quan sát.</p>';
+  if (typeof obs !== 'object') return `<pre class="alert-raw-log obs">${esc(obs)}</pre>`;
+  if (obs.error) return `<p class="caption" style="color:var(--red)">Lỗi: ${esc(obs.error)}</p>`;
+  if (obs.notice) return `<p class="caption">${esc(obs.notice)}</p>`;
+  if (tool === 'check_asset') {
+    return obs.in_inventory === false ? `<p>IP <code>${esc(obs.ip)}</code> không có trong danh mục tài sản.</p>`
+      : `<p><strong>${esc(obs.hostname)}</strong> · ${esc(obs.role)} · Mức trọng yếu ${esc(obs.criticality_level)} (${fmt1(obs.criticality_score)}/10)</p>`;
+  }
+  if (tool === 'check_abuseipdb') {
+    return `<p>Abuse Confidence Score <strong>${esc(obs.abuse_confidence_score)}/100</strong> · ${num(obs.total_reports)} báo cáo · ${esc(obs.country_code)} · ${esc(obs.usage_type)}</p>
+      ${obs.is_public === false ? '<p class="caption">IP nội bộ lab: kết quả giả lập theo quy ước đề tài (AbuseIPDB không tra cứu IP private).</p>' : ''}`;
+  }
+  if (tool === 'query_rsyslog') {
+    const w = obs.wazuh_host_alerts ?? [], lines = obs.raw_syslog_samples ?? [];
+    return `<p>Cửa sổ ${esc(obs.time_window?.gte)} → ${esc(obs.time_window?.lte)} · <strong>${num(obs.total_wazuh_host_alerts)}</strong> host alert Wazuh · <strong>${num(obs.total_raw_syslog_lines)}</strong> dòng log thô${obs.service_filter ? ` · dịch vụ ${esc(obs.service_filter)}` : ''}</p>
+      ${w.length ? miniTable(['Thời gian', 'Rule', 'Sev', 'Mô tả', 'User'], w.map(a => `<tr><td class="mono">${esc(a.timestamp)}</td><td class="mono">${esc(a.rule_id)}</td><td class="mono">${esc(a.severity)}</td><td>${esc(a.description)}</td><td class="mono">${esc(a.dst_user ?? '')}</td></tr>`)) : ''}
+      ${lines.length ? `<details><summary>Xem ${num(lines.length)} dòng log thô từ /var/log/remote/</summary><pre class="alert-raw-log obs">${esc(lines.map(l => typeof l === 'object' ? l.raw_line : l).join('\n'))}</pre></details>` : ''}
+      ${(obs.permission_warnings ?? []).length ? `<p class="caption" style="color:var(--amber)">${obs.permission_warnings.map(esc).join(' · ')}</p>` : ''}`;
+  }
+  if (tool === 'query_suricata') {
+    const ev = obs.network_evidences ?? [];
+    return `<p>Cửa sổ ${esc(obs.time_window?.gte)} → ${esc(obs.time_window?.lte)} · <strong>${num(obs.total_matched)}</strong> sự kiện mạng khớp</p>
+      ${ev.length ? miniTable(['Thời gian', 'Proto', 'Nguồn → Đích', 'SID', 'Signature'], ev.slice(0, 50).map(e => `<tr><td class="mono">${esc(e.timestamp)}</td><td>${esc(e.proto)}</td><td class="mono">${esc(e.src_ip)}:${esc(e.src_port)} → ${esc(e.dest_ip)}:${esc(e.dest_port)}</td><td class="mono">${esc(e.signature_id)}</td><td>${esc(e.signature)}</td></tr>`)) : ''}
+      ${ev.length > 50 ? `<p class="caption">… và ${num(ev.length - 50)} sự kiện khác (xem JSON gốc).</p>` : ''}`;
+  }
+  return `<pre class="alert-raw-log obs">${esc(JSON.stringify(obs, null, 2))}</pre>`;
+}
+function traceView(rep) {
+  const groups = new Map();
+  for (const s of rep.reasoning_trace ?? []) { if (!groups.has(s.step)) groups.set(s.step, []); groups.get(s.step).push(s); }
+  return `<div class="trace">${[...groups.entries()].map(([step, items]) => {
+    const conclusion = items.find(s => s.phase === 'CONCLUSION');
+    if (conclusion) return `<section class="panel trace-step"><h3>Bước ${num(step)} ${chip('CONCLUSION', 'teal')}</h3>${md(conclusion.thought)}</section>`;
+    return `<section class="panel trace-step"><h3>Bước ${num(step)} ${chip('THOUGHT → ACTION → OBSERVATION', 'purple')}</h3>
+      ${md(items[0].thought)}
+      ${items.map(s => `<div class="tool-call"><p><code>${esc(s.action?.tool)}(${esc(Object.entries(s.action?.args ?? {}).map(([k, v]) => `${k}=${JSON.stringify(v)}`).join(', '))})</code> <span class="caption">${esc(toolLabels[s.action?.tool] ?? '')}</span></p>
+        ${observationSummary(s.action?.tool, s.observation)}
+        <details><summary>JSON quan sát gốc</summary><pre class="alert-raw-log obs">${esc(typeof s.observation === 'string' ? s.observation : JSON.stringify(s.observation, null, 2))}</pre></details></div>`).join('')}
+    </section>`;
+  }).join('')}</div>`;
+}
+function investigationScreen() {
+  const item = model.incidentsById.get(state.incident);
+  if (!item) return incidentList();
+  const rep = item.rep, r = item.r;
+  const head = `<div class="page-head"><div class="actions"><a class="btn" href="#dieu-tra">← Danh sách điều tra</a><a class="btn" href="${incidentUrl(item, 'su-co')}">Sự cố và toàn bộ cảnh báo →</a>${item.proposal ? `<a class="btn primary" href="${incidentUrl(item, 'phe-duyet')}">${item.decision ? 'Xem quyết định' : 'Phê duyệt chặn IP'} →</a>` : ''}</div></div>`;
+  if (!rep) return `<section>${head}<div class="panel detail-summary"><div class="detail-title"><div><span class="mono">${esc(item.id)}</span><h2>${esc(item.title)}</h2></div>${analysisBadge(item)}</div>
+    ${item.aiFail ? `<div class="banner error"><span aria-hidden="true">⚠</span><p>AI Agent điều tra lỗi ${num(item.aiFail.attempts)}/${num(item.aiFail.max_attempts)} lần (lần gần nhất ${esc(whenSec(item.aiFail.at_ms))}): ${esc(item.aiFail.last_error)}. ${item.aiFail.next_retry_ms ? `Sẽ tự thử lại lúc ${esc(whenSec(item.aiFail.next_retry_ms))}.` : 'Đã hết số lần thử tự động (sẽ thử lại nếu sự cố có thêm cảnh báo).'}</p></div>` : ''}
+    <p>Sự cố chưa có báo cáo điều tra. ${serviceMode() ? 'Dịch vụ minisoc-agent sẽ tự điều tra khi sự cố đóng (hoặc sớm nếu CRITICAL).' : 'Trên SOC Core, chạy <code>python3 react_agent.py</code> để AI Agent điều tra rồi bấm Làm mới.'}</p></div></section>`;
+  return `<section aria-labelledby="analysis-title">${head}
+    ${item.stale ? '<div class="banner error"><span aria-hidden="true">⚠</span><p>Báo cáo này được sinh cho phiên bản sự cố khác (incident_snapshot không khớp incidents.json). Kết luận có thể không còn đúng — hãy chạy lại react_agent.py.</p></div>' : ''}
+    <div class="panel detail-summary">
+      <div class="detail-title"><div><span class="mono">${esc(item.id)}</span><h2 id="analysis-title">${esc(r.attack_type)}</h2></div>
+        <div class="actions">${analysisBadge(item)} ${levelChip(r.risk_level, 'AI: ')} ${chip(esc(r.attack_status), /không phải tấn công|benign|false positive/i.test(r.attack_status) ? 'teal' : /thành công|success/i.test(r.attack_status) ? 'red' : /chưa xác định|inconclusive/i.test(r.attack_status) ? 'amber' : 'neutral')}</div></div>
+      <dl class="detail-meta">
+        <div><dt>Kẻ tấn công → mục tiêu</dt><dd class="mono">${esc(r.attacker_ip)} → ${esc(r.target_ip)}</dd></div>
+        <div><dt>Risk ban đầu → sau AI</dt><dd>${fmt1(item.risk_score)} ${esc(item.risk_label)} → ${esc(r.risk_level)}</dd></div>
+        <div><dt>Đề xuất chặn IP</dt><dd>${r.should_block_ip ? 'Có' : 'Không'}</dd></div>
+        <div><dt>Thời gian điều tra</dt><dd>${fmt1(rep.investigation_time_sec)} s · ${num(rep.total_steps)} bước${rep.total_time_sec > (rep.investigation_time_sec ?? 0) + 1 ? `<span class="caption" style="display:block">Tổng ${fmt1(rep.total_time_sec)} s (gồm ${fmt1(rep.total_time_sec - rep.investigation_time_sec)} s chờ model lỗi)</span>` : ''}</dd></div>
+        <div><dt>LLM · thời điểm</dt><dd>${esc(rep.llm_provider)}${rep.llm_model ? ' · ' + esc(rep.llm_model) : ''} · ${esc(rep.investigated_at ?? '–')}${rep.llm_fallback_from?.length ? `<span class="caption" style="display:block" title="${esc(rep.llm_fallback_from.join(' | '))}">Dự phòng sau ${rep.llm_fallback_from.length} model lỗi</span>` : ''}</dd></div>
+      </dl>
+      <p class="caption section-gap">MITRE ATT&amp;CK · ${esc(r.mitre_technique)}</p>
+    </div>
+    <div class="report-grid section-gap">
+      <section class="panel"><h3>Tóm tắt lập luận</h3><p>${esc(r.reasoning_summary)}</p></section>
+      <section class="panel"><h3>Khuyến nghị xử lý</h3><p>${esc(r.recommended_action)}</p></section>
+      <section class="panel"><h3>Bối cảnh</h3><dl class="kv"><dt>Threat Intel</dt><dd>${esc(r.threat_intel_assessment)}</dd><dt>Tài sản</dt><dd>${esc(r.target_criticality)}</dd></dl></section>
+      <section class="panel"><h3>Dòng thời gian bằng chứng</h3><ol class="detail-list">${(r.evidence_timeline ?? []).map(t => `<li>${esc(t)}</li>`).join('') || '<li>Không có</li>'}</ol></section>
+    </div>
+    <h2 class="section-gap" style="margin-bottom:12px">Chuỗi suy luận ReAct (Thought → Action → Observation → Conclusion)</h2>
+    ${traceView(rep)}
+  </section>`;
+}
+
+/* ---------- Phê duyệt phản ứng (Human-in-the-loop) ---------- */
+const blockCommand = ip => `iptables -A SOC_BLOCK -s ${ip} -j DROP   (chain SOC_BLOCK gắn vào INPUT và FORWARD)`;
+let RESPONSE_MODE = 'dry-run';
+const responseModeText = () => RESPONSE_MODE === 'ssh' ? 'Phê duyệt sẽ chặn THẬT trên Gateway qua SSH (paramiko).' : 'Chế độ dry-run: phê duyệt chỉ được ghi nhận, không chặn trên Gateway.';
+function decisionMeta(d) {
+  return `<p class="caption">${esc(d.by)} · ${esc(d.at)} (UTC+7)</p>`;
+}
+function blockNotice(ip, undecided) {
+  const m = manualBlock(ip), autos = autoBlocks(ip);
+  const parts = [];
+  if (m) parts.push(`IP đã bị chuyên viên ${esc(m.by || '')} chặn trên Gateway${m.since_ms ? ' lúc ' + esc(whenMs(m.since_ms)) : ''}${m.incident_id ? ' (sự cố ' + esc(m.incident_id) + ')' : ''}.${undecided ? ' Phê duyệt lúc này sẽ chỉ ghi nhận quyết định, không thêm rule trùng.' : ''}`);
+  for (const b of autos) parts.push(`IP đang bị chặn tự động trên ${esc(b.where)} (Wazuh Active Response)${b.expires_ms ? ', tự hết hạn lúc ' + esc(whenMs(b.expires_ms)) : ''}.${undecided && !m ? ' Phê duyệt sẽ chặn lâu dài trong chain SOC_BLOCK, không phụ thuộc thời hạn chặn tự động.' : ''}`);
+  return parts.length ? `<div class="banner"><span aria-hidden="true">🛡</span><p>${parts.join('<br>')}</p></div>` : '';
+}
+function approvalDetail(item) {
+  const r = item.r, d = item.decision;
+  const exec = d?.execution;
+  return `<section>
+    <div class="page-head"><a class="btn" href="#phe-duyet">← Danh sách phê duyệt</a></div>
+    <div class="panel proposal-detail">
+      <div class="detail-title"><div><span class="mono">${esc(item.id)}</span><h2>Chặn IP ${esc(r.attacker_ip)}</h2></div>${statusBadge(item)}</div>
+      <dl class="detail-meta">
+        <div><dt>Hành động đề xuất</dt><dd>Chặn toàn bộ lưu lượng tại Gateway ${GATEWAY}</dd></div>
+        <div><dt>IP nguồn</dt><dd class="mono">${esc(r.attacker_ip)}</dd></div>
+        <div><dt>Mục tiêu bị tấn công</dt><dd class="mono">${esc(r.target_ip)}</dd></div>
+        <div><dt>Loại tấn công · trạng thái</dt><dd>${esc(r.attack_type)} · ${esc(r.attack_status)}</dd></div>
+        <div><dt>Risk ban đầu → sau AI</dt><dd>${fmt1(item.risk_score)} ${esc(item.risk_label)} → ${esc(r.risk_level)}</dd></div>
+        <div><dt>Trạng thái chặn hiện tại của IP</dt><dd><div class="block-state">${blockStatusChips(r.attacker_ip)}</div></dd></div>
+      </dl>
+      ${blockNotice(r.attacker_ip, !d)}
+      <div class="proposal-evidence"><h3>Lập luận của AI Agent</h3><p>${esc(r.reasoning_summary)}</p>
+        <h3 class="section-gap">Khuyến nghị</h3><p>${esc(r.recommended_action)}</p>
+        <h3 class="section-gap">Lệnh sẽ thực thi trên Gateway ${RESPONSE_MODE === 'ssh' ? chip('Chặn thật qua SSH', 'red') : chip('Dry-run', 'neutral')}</h3><code class="cmd">${esc(blockCommand(r.attacker_ip))}</code></div>
+      <div class="actions"><a class="btn" href="${incidentUrl(item)}">Xem điều tra</a><a class="btn" href="${incidentUrl(item, 'su-co')}">Xem toàn bộ cảnh báo</a></div>
+      <div class="investigation-action" id="decision-result" tabindex="-1">
+        ${!d ? `<h3>Quyết định của chuyên viên SOC</h3>${item.stale ? '<p class="caption" style="color:var(--red)">Lưu ý: báo cáo điều tra đã lỗi thời.</p>' : ''}
+          <div class="actions"><button class="btn" type="button" data-decision="rejected" data-id="${esc(item.id)}">Từ chối</button><button class="btn primary" type="button" data-decision="approved" data-id="${esc(item.id)}">Phê duyệt chặn</button></div>`
+          : `<h3>${incidentStatus(item)[0]}</h3>${decisionMeta(d)}${d.note ? `<p class="decision-note">${esc(d.note)}</p>` : ''}
+            ${exec ? `<p class="caption section-gap">Thực thi: ${exec.executed ? chip('Đã chặn trên Gateway', 'teal') : exec.mode === 'dry-run' ? chip('Dry-run, chưa chặn', 'neutral') : chip('Chặn thất bại (' + esc(exec.mode) + ')', 'red')} · ${esc(exec.target)}</p><code class="cmd">${esc(exec.command)}</code><p class="caption">${esc(exec.message)}</p>${exec.output ? `<p class="caption">Gateway trả về: <code>${esc(exec.output)}</code></p>` : ''}` : ''}`}
+      </div>
+    </div>
+  </section>`;
+}
+function approvals() {
+  const selected = model.incidentsById.get(state.incident);
+  if (selected?.proposal) return approvalDetail(selected);
+  const pending = pendingIncidents().sort(byRisk);
+  const history = model.incidents.filter(i => i.decision).sort((a, b) => collator.compare(b.decision.at, a.decision.at));
+  return `<section>
+    <div class="page-head"><p>${esc(responseModeText())} Quyết định ghi vào ${MODE === 'mock' ? 'dashboard/mock_data/' : ''}response_decisions.json.</p></div>
+    <div class="panel"><div class="panel-head"><h2>Đề xuất chờ duyệt</h2>${chip(num(pending.length), 'amber')}</div>
+    ${pending.length ? `<ul class="response-list">${pending.map(item => `<li>
+      <div><a class="incident-link" href="${incidentUrl(item, 'phe-duyet')}">${esc(item.id)} · ${esc(item.title)}</a><p class="caption">Đề xuất chặn <code>${esc(item.r.attacker_ip)}</code> tại Gateway ${GATEWAY} · ${esc(item.r.attack_status)}</p></div>
+      <div class="actions">${levelChip(item.aiLevel, 'AI: ')}<a class="btn primary" href="${incidentUrl(item, 'phe-duyet')}">Xem xét đề xuất →</a></div>
+    </li>`).join('')}</ul>` : '<p class="empty">Không có đề xuất nào đang chờ.</p>'}</div>
+    ${blockedPanel()}
+    <div class="panel section-gap"><div class="panel-head"><h2>Lịch sử quyết định</h2></div>
+    ${history.length ? `<ul class="response-list">${history.map(item => `<li>
+      <div><a class="incident-link" href="${incidentUrl(item, 'phe-duyet')}">${esc(item.id)} · Chặn ${esc(item.decision.ip ?? item.r?.attacker_ip ?? '')}</a>${decisionMeta(item.decision)}</div>${statusBadge(item)}
+    </li>`).join('')}</ul>` : '<p class="empty">Chưa có quyết định nào.</p>'}</div>
+    ${blockHistoryPanel()}
+  </section>`;
+}
+function blockedPanel() {
+  const items = [...(BLOCKS.items ?? [])].sort((a, b) => (b.since_ms ?? 0) - (a.since_ms ?? 0));
+  const err = BLOCKS.gateway_ok === false
+    ? `<div class="banner"><span aria-hidden="true">⚠</span><p>Không đọc được trạng thái chặn từ Gateway: ${esc(BLOCKS.gateway_error || '')}. Danh sách bên dưới có thể chưa đầy đủ.</p></div>` : '';
+  const sim = BLOCKS.simulated ? '<p class="caption">Chế độ mô phỏng / dry-run: danh sách suy ra từ nhật ký thao tác, không có rule iptables thật.</p>' : '';
+  const ttl = Math.round((BLOCKS.ar_timeout_sec ?? 600) / 60);
+  const rows = items.map(b => {
+    const inc = b.incident_id && model.incidentsById.has(b.incident_id) ? `<a class="incident-link" href="${incidentUrl(model.incidentsById.get(b.incident_id), 'phe-duyet')}">${esc(b.incident_id)}</a>` : esc(b.incident_id || '–');
+    const who = b.kind === 'manual' ? `${esc(b.by || 'Chuyên viên')}` : 'Wazuh Active Response';
+    const exp = b.kind === 'auto' ? (b.expires_ms ? `Tự gỡ lúc ${esc(whenMs(b.expires_ms))}` : `Tự gỡ sau ${ttl} phút`) : 'Đến khi gỡ thủ công';
+    const btn = b.can_unblock
+      ? `<button class="btn danger" type="button" data-action="unblock" data-ip="${esc(b.ip)}" data-kind="${esc(b.kind)}">Gỡ chặn</button>`
+      : '<span class="caption">Tự hết hạn trên Victim</span>';
+    return `<tr><td class="mono">${esc(b.ip)}</td><td>${blockKindChip(b)}<span class="caption">${who}</span></td><td>${esc(b.where)}${b.where === 'Gateway' ? ' ' + GATEWAY : ' 10.0.0.10'}<span class="caption">chain ${b.where === 'Gateway' ? (b.kind === 'manual' ? 'SOC_BLOCK' : 'SOC_AUTO') : 'firewall-drop'}</span></td>
+      <td>${esc(whenMs(b.since_ms))}<span class="caption">${exp}</span></td><td>${inc}</td><td>${btn}</td></tr>`;
+  }).join('');
+  const checked = !BLOCKS.simulated ? `<p class="caption">Đọc từ Gateway lúc ${esc(whenMs(BLOCKS.checked_ms))} · chỉ đọc khi mở trang này, bấm Cập nhật hoặc sau khi chặn / gỡ chặn (tối đa 1 lần / 30 giây) để không sinh log SSH liên tục trên Gateway.</p>` : '';
+  return `<div class="panel section-gap"><div class="panel-head"><h2>IP đang bị chặn</h2><div class="actions">${chip(num(items.length), items.length ? 'red' : 'neutral')}${!BLOCKS.simulated ? '<button class="btn" type="button" data-action="refresh-blocks">Cập nhật</button>' : ''}</div></div>
+    ${err}${sim}${checked}
+    ${items.length ? `<div class="table-scroll"><table class="block-table"><thead><tr><th>IP</th><th>Hình thức</th><th>Vị trí</th><th>Từ lúc</th><th>Sự cố</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+      : '<p class="empty">Hiện không có IP nào bị chặn.</p>'}</div>`;
+}
+function blockHistoryPanel() {
+  const h = BLOCKS.history ?? [];
+  const label = a => a.type === 'block' ? 'Chặn' : 'Gỡ chặn';
+  const res = a => { const r = a.result || {}; return r.executed ? chip(r.message?.startsWith('IP đã bị') ? 'Đã chặn từ trước' : r.message?.startsWith('IP hiện không') ? 'Không còn bị chặn' : 'Thành công', 'teal')
+    : r.mode === 'dry-run' ? chip('Dry-run', 'neutral') : chip('Thất bại', 'red'); };
+  return `<div class="panel section-gap"><div class="panel-head"><h2>Nhật ký chặn / gỡ chặn</h2></div>
+    ${h.length ? `<ul class="response-list">${h.map(a => `<li><div><strong>${label(a)} <code>${esc(a.ip)}</code></strong> · ${a.kind === 'auto' ? 'chặn tự động' : 'chuyên viên'} · ${esc(a.where || 'Gateway')}${a.incident_id ? ' · ' + esc(a.incident_id) : ''}
+      <p class="caption">${esc(a.by || '')} · ${esc(a.at || '')} (UTC+7)${a.result?.message ? ' · ' + esc(a.result.message) : ''}</p>${a.note ? `<p class="decision-note">${esc(a.note)}</p>` : ''}</div>${res(a)}</li>`).join('')}</ul>`
+      : '<p class="empty">Chưa có thao tác chặn / gỡ chặn nào.</p>'}</div>`;
+}
+
+/* ---------- Render & điều hướng ---------- */
+function render() {
+  if (!model) return;
+  if (alertDrawer.open) alertDrawer.close();
+  const pending = pendingIncidents().length;
+  const count = document.querySelector('#nav-count');
+  count.textContent = pending; count.hidden = pending === 0;
+  document.querySelector('#view-title').textContent = pages[state.route];
+  for (const link of document.querySelectorAll('.nav-link')) {
+    if (link.dataset.route === state.route) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+  }
+  renderDataStatus();
+  const screens = { 'tong-quan': overview, 'su-co': incidentScreen, 'dieu-tra': investigationScreen, 'phe-duyet': approvals };
+  view.innerHTML = screens[state.route]();
+  if (view.querySelector('#incident-results')) {
+    view.querySelector('#search').value = state.query;
+    view.querySelector('#level-filter').value = state.level;
+    view.querySelector('#source-filter') && (view.querySelector('#source-filter').value = state.source);
+    view.querySelector('#analysis-filter') && (view.querySelector('#analysis-filter').value = state.analysis);
+    updateIncidentList();
+  }
+  drawChart();
+}
+function resetFilters() { Object.assign(state, { page: 1, query: '', level: '', source: '', analysis: '', columnSort: null }); }
+
+function readRoute(moveFocus = true) {
+  if (!signedIn || !model) return;
+  if (dialog.open) dialog.close('cancel');
+  if (rangeDialog.open) rangeDialog.close();
+  const prevRoute = state.route, prevIncident = state.incident;
+  const [route, detailRaw, paramRaw] = location.hash.slice(1).split('/');
+  const detail = detailRaw ? decodeURIComponent(detailRaw) : '';
+  const param = paramRaw ? decodeURIComponent(paramRaw) : '';
+  state.route = Object.hasOwn(pages, route) ? route : 'tong-quan';
+  if (state.route === 'su-co') clearUnseen();
+  state.incident = ''; state.tab = 'timeline';
+  if (state.route === 'su-co') {
+    if (prevRoute !== 'su-co') { resetFilters(); state.listHash = '#su-co'; }
+    if (model.incidentsById.has(detail)) state.incident = detail;
+    else if (!(prevIncident && prevRoute === 'su-co' && location.hash === state.listHash)) {
+      resetFilters(); state.listHash = '#su-co';
+      if (detail === 'rui-ro-cao') { state.level = 'high'; state.listHash = '#su-co/rui-ro-cao'; }
+      else if (detail === 'ip' && param) { state.query = param; state.listHash = `#su-co/ip/${encodeURIComponent(param)}`; }
+    }
+  }
+  if (state.route === 'dieu-tra') { if (prevRoute !== 'dieu-tra') resetFilters(); state.incident = detail; }
+  if (state.route === 'phe-duyet') { state.incident = detail; if (prevRoute !== 'phe-duyet') Bridge.send('blocks'); }
+  toggleMenu(false);
+  render();
+  if (moveFocus) { document.querySelector('#content').focus({ preventScroll: true }); scroller().scrollTo(0, 0); }
+}
+
+function refresh() {
+  Bridge.send('refresh');
+}
+
+function rerenderKeepingView() {
+  if (dialog.open || rangeDialog.open || alertDrawer.open) { needsRender = true; return; } // không cắt ngang thao tác đang mở
+  needsRender = false;
+  if (document.querySelector('#incident-results') && !state.incident) {   // trang danh sách: giữ ô tìm kiếm/bộ lọc
+    renderDataStatus(); updateIncidentList();
+    const c = view.querySelector('.investigation-counts'); if (c) c.innerHTML = investigationCounts();
+    const count = document.querySelector('#nav-count'); const p = pendingIncidents().length;
+    count.textContent = p; count.hidden = p === 0;
+    return;
+  }
+  if (state.route === 'tong-quan' && document.querySelector('#overview-data')) {
+    document.querySelector('#overview-data').innerHTML = overviewResults();
+    renderDataStatus();
+    const count = document.querySelector('#nav-count'); const p = pendingIncidents().length;
+    count.textContent = p; count.hidden = p === 0;
+    chartLayouts.delete(view.querySelector('#risk-chart') ?? {}); drawChart();
+  } else {
+    const y = scroller().scrollTop; render(); scroller().scrollTo(0, y);
+  }
+}
+
+function notice(message, href) {
+  const toast = document.querySelector('#toast');
+  toast.textContent = message; toast.hidden = false;
+  toast.dataset.href = href || '';
+  toast.style.cursor = href ? 'pointer' : '';
+  clearTimeout(noticeTimer); noticeTimer = setTimeout(() => { toast.hidden = true; }, href ? 30000 : 3500);
+}
+document.querySelector('#toast').addEventListener('click', e => {
+  const href = e.currentTarget.dataset.href;
+  e.currentTarget.hidden = true;
+  if (href) { clearUnseen(); location.hash = href; }
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden && state.route === 'su-co') clearUnseen(); });
+function toggleMenu(open) {
+  document.querySelector('#sidebar').classList.toggle('open', open);
+  document.querySelector('#menu-toggle').setAttribute('aria-expanded', String(open));
+  document.querySelector('#menu-overlay').hidden = !open;
+}
+
+document.querySelector('#menu-toggle').addEventListener('click', e => toggleMenu(e.currentTarget.getAttribute('aria-expanded') === 'false'));
+document.querySelector('#menu-overlay').addEventListener('click', () => toggleMenu(false));
+document.querySelector('.skip').addEventListener('click', e => { e.preventDefault(); document.querySelector('#content').focus(); });
+document.addEventListener('keydown', e => {
+  const t = document.querySelector('#menu-toggle');
+  if (e.key === 'Escape' && t.getAttribute('aria-expanded') === 'true') { toggleMenu(false); t.focus(); }
+});
+document.querySelector('#sidebar').addEventListener('click', e => { if (e.target.closest('a')) toggleMenu(false); });
+window.addEventListener('hashchange', () => readRoute());
+window.addEventListener('resize', scheduleChartDraw);
+document.querySelector('#alert-drawer-close').addEventListener('click', () => alertDrawer.close());
+alertDrawer.addEventListener('close', () => { alertDrawerTrigger?.setAttribute('aria-expanded', 'false'); alertDrawerTrigger = undefined; if (needsRender && signedIn) rerenderKeepingView(); });
+
+/* Khoảng thời gian */
+const toPicker = t => new Date(t + zoneOffset).toISOString().slice(0, 19);
+const fromPicker = input => input.valueAsNumber - zoneOffset;
+function presetRange(p) {
+  const to = model.snapshot;
+  return p === 'all' ? { from: model.first, to } : { from: to - { '1h': hour, '24h': day, '7d': 7 * day }[p], to };
+}
+function updateRangeDraft() {
+  rangeError.hidden = true; rangeEnd.removeAttribute('aria-invalid');
+  const from = fromPicker(rangeStart), to = fromPicker(rangeEnd);
+  for (const b of presetButtons) { const r = presetRange(b.dataset.preset); b.setAttribute('aria-pressed', String(Math.abs(r.from - from) < 1000 && Math.abs(r.to - to) < 1000)); }
+}
+function openRangePicker() {
+  rangeStart.value = toPicker(state.range.from); rangeEnd.value = toPicker(state.range.to);
+  updateRangeDraft(); rangeDialog.showModal();
+}
+for (const b of presetButtons) b.addEventListener('click', () => { const r = presetRange(b.dataset.preset); rangeStart.value = toPicker(r.from); rangeEnd.value = toPicker(r.to); updateRangeDraft(); });
+rangeForm.addEventListener('input', updateRangeDraft);
+document.querySelector('#range-cancel').addEventListener('click', () => rangeDialog.close());
+rangeForm.addEventListener('submit', e => {
+  e.preventDefault();
+  let from = fromPicker(rangeStart), to = fromPicker(rangeEnd);
+  if (!Number.isFinite(from) || !Number.isFinite(to) || from > to) {
+    rangeError.textContent = 'Thời gian kết thúc phải bằng hoặc sau thời gian bắt đầu.'; rangeError.hidden = false;
+    rangeEnd.setAttribute('aria-invalid', 'true'); rangeEnd.focus(); return;
+  }
+  // Ô chọn chỉ có độ chính xác đến giây → nới biên để không cắt mất phần mili giây của alert
+  if (Math.abs(to - model.snapshot) < 1000) to = model.snapshot;
+  if (Math.abs(from - model.first) < 1000) from = model.first;
+  to += 999;
+  state.range = { from, to: Math.max(to, from) }; state.page = 1;
+  rangeDialog.close(); render();
+  view.querySelector('.range-trigger')?.focus({ preventScroll: true });
+});
+
+/* Tương tác trong trang */
+view.addEventListener('input', e => { if (e.target.id === 'search') { state.query = e.target.value; state.page = 1; updateIncidentList(); } });
+view.addEventListener('change', e => {
+  const map = { 'level-filter': 'level', 'source-filter': 'source', 'analysis-filter': 'analysis' };
+  if (Object.hasOwn(map, e.target.id)) { state[map[e.target.id]] = e.target.value; state.page = 1; updateIncidentList(); }
+});
+view.addEventListener('click', e => {
+  const button = e.target.closest('button');
+  if (!button) return;
+  const { action, tab, decision, id } = button.dataset;
+  if (action === 'range') openRangePicker();
+  if (action === 'refresh-blocks') Bridge.send('blocks');
+  if (action === 'unblock' && !dialog.open) {
+    const b = (BLOCKS.items ?? []).find(x => x.ip === button.dataset.ip && x.kind === button.dataset.kind && x.can_unblock);
+    if (!b) return;
+    decisionTarget = { unblock: b };
+    decisionForm.reset(); decisionNote.setCustomValidity(''); decisionNote.required = true;
+    document.querySelector('#confirmation-message').textContent = `Gỡ chặn ${b.ip} trên Gateway ${GATEWAY} (${b.kind === 'manual' ? 'chặn do chuyên viên, chain SOC_BLOCK' : 'chặn tự động của Wazuh AR, chain SOC_AUTO'})? IP này sẽ truy cập lại được hệ thống.`;
+    document.querySelector('#decision-note-label').textContent = 'Lý do gỡ chặn (bắt buộc)';
+    document.querySelector('#decision-confirm').textContent = 'Xác nhận gỡ chặn';
+    dialog.showModal();
+  }
+  if (action === 'refresh') refresh();
+  if (action === 'open-alert') openAlertDrawer(button);
+  if (action === 'reset') { resetFilters(); render(); view.querySelector('#search')?.focus(); }
+  if (action === 'sort-column' && state.route === 'su-co') {
+    const key = button.dataset.key;
+    if (!Object.hasOwn(incidentColumns, key)) return;
+    const cur = state.columnSort;
+    state.columnSort = { key, direction: cur?.key === key && cur.direction === 'descending' ? 'ascending' : 'descending' };
+    state.page = 1; updateIncidentList();
+    view.querySelector(`.column-sort[data-key="${key}"]`)?.focus({ preventScroll: true });
+  }
+  if (action === 'prev' || action === 'next') { state.page += action === 'prev' ? -1 : 1; updateIncidentList(); }
+  if (tab && state.route === 'su-co' && Object.hasOwn(tabLabels, tab) && tab !== state.tab) {
+    const item = model.incidentsById.get(state.incident);
+    view.querySelector(`#tab-${state.tab}`)?.setAttribute('aria-pressed', 'false');
+    state.tab = tab; button.setAttribute('aria-pressed', 'true');
+    const panel = view.querySelector('#tab-content');
+    panel.setAttribute('aria-labelledby', button.id); panel.innerHTML = incidentTabContent(item, tab);
+  }
+  if (state.route === 'phe-duyet' && ['approved', 'rejected'].includes(decision)) {
+    const item = model.incidentsById.get(id);
+    if (!item?.proposal || item.decision || dialog.open) return;
+    decisionTarget = { item, decision };
+    decisionForm.reset(); decisionNote.setCustomValidity('');
+    decisionNote.required = decision === 'rejected';
+    const label = decision === 'rejected' ? 'Từ chối' : 'Phê duyệt';
+    document.querySelector('#confirmation-message').textContent = `${label} đề xuất chặn ${item.r.attacker_ip} tại Gateway ${GATEWAY} cho ${item.id}?`;
+    document.querySelector('#decision-note-label').textContent = decisionNote.required ? 'Lý do từ chối (bắt buộc)' : 'Ghi chú (tùy chọn)';
+    document.querySelector('#decision-confirm').textContent = `Xác nhận ${label.toLocaleLowerCase('vi')}`;
+    dialog.showModal();
+  }
+});
+
+document.querySelector('#decision-cancel').addEventListener('click', () => dialog.close('cancel'));
+decisionNote.addEventListener('input', () => decisionNote.setCustomValidity(''));
+decisionForm.addEventListener('submit', async e => {
+  e.preventDefault();
+  const target = decisionTarget;
+  if (!target || !dialog.open) return;
+  const note = decisionNote.value.trim();
+  if (target.unblock) {
+    if (!note) { decisionNote.setCustomValidity('Hãy nhập lý do gỡ chặn.'); decisionNote.reportValidity(); return; }
+    pendingDecision = 'unblock';
+    Bridge.send('unblock', { ip: target.unblock.ip, kind: target.unblock.kind, note });
+    document.querySelector('#decision-confirm').disabled = true;
+    document.querySelector('#decision-confirm').textContent = 'Đang gỡ chặn…';
+    return;
+  }
+  const { item, decision } = target;
+  if (decision === 'rejected' && !note) { decisionNote.setCustomValidity('Hãy nhập lý do từ chối.'); decisionNote.reportValidity(); return; }
+  pendingDecision = item.id;
+  Bridge.send('decide', { incident_id: item.id, decision, note });
+  document.querySelector('#decision-confirm').disabled = true;
+  document.querySelector('#decision-confirm').textContent = 'Đang ghi nhận…';
+});
+dialog.addEventListener('close', () => { if (!dialog.open) decisionTarget = undefined; if (needsRender && signedIn && !pendingDecision) rerenderKeepingView(); });
+
+/* ---------- Đăng nhập (xác thực ở phía Python) ---------- */
+const loginScreen = document.querySelector('#login-screen');
+const dashboardScreen = document.querySelector('#dashboard-screen');
+const loginForm = document.querySelector('#login-form');
+const loginUsername = document.querySelector('#login-username');
+const loginPassword = document.querySelector('#login-password');
+const loginError = document.querySelector('#login-error');
+const passwordToggle = document.querySelector('#toggle-password');
+const loginSubmit = document.querySelector('.login-submit');
+
+function showLoginError(msg) {
+  loginError.textContent = msg; loginError.hidden = false;
+  loginUsername.setAttribute('aria-invalid', 'true'); loginPassword.setAttribute('aria-invalid', 'true');
+}
+function clearLoginError() { loginError.hidden = true; loginUsername.removeAttribute('aria-invalid'); loginPassword.removeAttribute('aria-invalid'); }
+function setPasswordVisible(v) { loginPassword.type = v ? 'text' : 'password'; passwordToggle.textContent = v ? 'Ẩn' : 'Hiện'; passwordToggle.setAttribute('aria-pressed', String(v)); }
+function setLoginBusy(busy) { loginSubmit.disabled = busy; loginSubmit.innerHTML = busy ? 'Đang đăng nhập…' : 'Đăng nhập <span aria-hidden="true">→</span>'; }
+
+function showLoginScreen() {
+  signedIn = false;
+  toggleMenu(false);
+  for (const d of [dialog, rangeDialog, alertDrawer]) if (d.open) d.close();
+  dashboardScreen.hidden = true; view.replaceChildren(); loginScreen.hidden = false;
+  document.title = 'Đăng nhập · Mini SOC';
+}
+function forceLogout(message) {
+  showLoginScreen();
+  if (message) showLoginError(message);
+  loginUsername.focus({ preventScroll: true });
+}
+
+loginForm.addEventListener('input', clearLoginError);
+passwordToggle.addEventListener('click', () => setPasswordVisible(loginPassword.type === 'password'));
+loginForm.addEventListener('submit', e => {
+  e.preventDefault();
+  if (loginSubmit.disabled) return;
+  setLoginBusy(true);
+  Bridge.send('login', { username: loginUsername.value.trim(), password: loginPassword.value });
+});
+document.querySelector('#logout').addEventListener('click', () => {
+  Bridge.send('logout');
+  lastSig = null; raw = null; model = null; state.range = null;
+  forceLogout('');
+  loginError.hidden = true;
+});
+
+/* ---------- Nhận dữ liệu từ Python mỗi lần Streamlit chạy lại ---------- */
+function onRender(a) {
+  MODE = a.mode === 'live' ? 'live' : 'mock';
+  RESPONSE_MODE = a.response_mode === 'ssh' ? 'ssh' : 'dry-run';
+  HEALTH = a.health || {};
+  let blocksChanged = false;
+  if (a.blocks) {
+    const key = JSON.stringify([a.blocks.items, a.blocks.gateway_ok, a.blocks.gateway_error, (a.blocks.history ?? []).length, a.blocks.history?.[0]?.at_ms]);
+    blocksChanged = key !== lastBlocksKey; lastBlocksKey = key; BLOCKS = a.blocks;
+  }
+  document.querySelector('#login-eyebrow').textContent = MODE === 'mock' ? 'Giai đoạn 5 · Chế độ mô phỏng' : 'Giai đoạn 5 · SOC Core';
+  document.querySelector('#login-hint').textContent = MODE === 'mock'
+    ? 'Dữ liệu mô phỏng từ lần chạy pipeline ngày 22/11 (dashboard/mock_data).'
+    : 'Đăng nhập bằng tài khoản DASHBOARD_USER cấu hình trong .env trên SOC Core.';
+  const demo = document.querySelector('#demo-box');
+  demo.hidden = !a.demo;
+  if (a.demo) { document.querySelector('#demo-username').textContent = a.demo[0]; document.querySelector('#demo-password').textContent = a.demo[1]; }
+
+  if (a.flash && a.flash.id !== lastFlash) { lastFlash = a.flash.id; notice(a.flash.text); }
+
+  if (!a.authenticated) {
+    if (signedIn) showLoginScreen();
+    setLoginBusy(!!a.config_error);
+    if (a.config_error) showLoginError(a.config_error);
+    else if (a.login_error && a.login_error.id !== lastLoginErr) { lastLoginErr = a.login_error.id; showLoginError(a.login_error.text); loginPassword.value = ''; }
+    Bridge.height();
+    return;
+  }
+  setLoginBusy(false);
+  if (!a.data && !model) { Bridge.send('resync'); return; }       // khung vừa nạp lại: xin gửi lại dữ liệu
+  const changed = !!a.data && (a.sig !== lastSig || !model);
+  if (changed) { lastSig = a.sig; applyData(a.data); }
+  if (pendingDecision) {   // vừa gửi quyết định -> đóng hộp thoại, mở lại trang kết quả
+    pendingDecision = null;
+    document.querySelector('#decision-confirm').disabled = false;
+    if (dialog.open) dialog.close('confirm');
+    const y = scroller().scrollTop; render();
+    const res = view.querySelector('#decision-result'); if (res) res.focus(); else scroller().scrollTo(0, y);
+  } else if (!signedIn) {
+    signedIn = true;
+    clearLoginError(); loginForm.reset(); setPasswordVisible(false);
+    loginScreen.hidden = true; dashboardScreen.hidden = false;
+    document.querySelector('#profile-username').textContent = a.user;
+    updateTitle();
+    readRoute(true);
+  } else if (changed || blocksChanged) {
+    rerenderKeepingView();   // chỉ vẽ lại khi dữ liệu / trạng thái chặn thật sự thay đổi
+  } else if (signedIn && model) {
+    renderDataStatus();      // chỉ cập nhật ô sức khỏe dịch vụ ở thanh bên
+  }
+  Bridge.height();
+}
+
+window.addEventListener('message', e => {
+  if (e.source !== window.parent) return;
+  if (e.data?.type === 'streamlit:render') onRender(e.data.args ?? {});
+});
+window.addEventListener('resize', () => Bridge.height());
+document.title = 'Đăng nhập · Mini SOC';
+Bridge.ready();
+</script>
+</body>
+</html>

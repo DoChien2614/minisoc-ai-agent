@@ -1,0 +1,75 @@
+{
+  "per_incident": [
+    {
+      "Incident ID": "INC-20261122-082252-192_168_100_50",
+      "Mô hình": "Baseline (Single-shot)",
+      "Thời gian (s)": 2.51,
+      "Đủ bằng chứng (%)": 25.0,
+      "Chính xác kết luận (%)": 80.0,
+      "Chất lượng khuyến nghị (%)": 35.0
+    },
+    {
+      "Incident ID": "INC-20261122-082252-192_168_100_50",
+      "Mô hình": "ReAct AI Agent (Đề xuất)",
+      "Thời gian (s)": 8.19,
+      "Đủ bằng chứng (%)": 75.0,
+      "Chính xác kết luận (%)": 80.0,
+      "Chất lượng khuyến nghị (%)": 35.0
+    },
+    {
+      "Incident ID": "INC-20261122-082635-192_168_100_50",
+      "Mô hình": "Baseline (Single-shot)",
+      "Thời gian (s)": 1.58,
+      "Đủ bằng chứng (%)": 0.0,
+      "Chính xác kết luận (%)": 45.0,
+      "Chất lượng khuyến nghị (%)": 35.0
+    },
+    {
+      "Incident ID": "INC-20261122-082635-192_168_100_50",
+      "Mô hình": "ReAct AI Agent (Đề xuất)",
+      "Thời gian (s)": 7.8,
+      "Đủ bằng chứng (%)": 50.0,
+      "Chính xác kết luận (%)": 20.0,
+      "Chất lượng khuyến nghị (%)": 35.0
+    },
+    {
+      "Incident ID": "INC-20261122-083231-192_168_100_50",
+      "Mô hình": "Baseline (Single-shot)",
+      "Thời gian (s)": 1.78,
+      "Đủ bằng chứng (%)": 25.0,
+      "Chính xác kết luận (%)": 100.0,
+      "Chất lượng khuyến nghị (%)": 70.0
+    },
+    {
+      "Incident ID": "INC-20261122-083231-192_168_100_50",
+      "Mô hình": "ReAct AI Agent (Đề xuất)",
+      "Thời gian (s)": 6.98,
+      "Đủ bằng chứng (%)": 75.0,
+      "Chính xác kết luận (%)": 100.0,
+      "Chất lượng khuyến nghị (%)": 70.0
+    }
+  ],
+  "summary": [
+    {
+      "Phương pháp điều tra": "Thủ công (SOC Tier-2 Manual)",
+      "Thời gian TB (giây)": 420.0,
+      "Evidence Completeness (%)": 100.0,
+      "Conclusion Accuracy (%)": 95.0,
+      "Recommendation Quality (%)": 95.0
+    },
+    {
+      "Phương pháp điều tra": "Baseline (Single-shot)",
+      "Thời gian TB (giây)": 1.96,
+      "Evidence Completeness (%)": 16.7,
+      "Conclusion Accuracy (%)": 75.0,
+      "Recommendation Quality (%)": 46.7
+    },
+    {
+      "Phương pháp điều tra": "ReAct AI Agent (Đề xuất)",
+      "Thời gian TB (giây)": 7.66,
+      "Evidence Completeness (%)": 66.7,
+      "Conclusion Accuracy (%)": 66.7,
+      "Recommendation Quality (%)": 46.7
+    }
+  ]
+}
